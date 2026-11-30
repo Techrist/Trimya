@@ -18,6 +18,15 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Sans configuration (déploiement d'aperçu, build local sans .env), des valeurs
+// factices permettent de construire le site : les pages publiques s'affichent,
+// la connexion à la console échoue.
+if (!firebaseConfig.apiKey) {
+  firebaseConfig.apiKey = "configuration-absente";
+  firebaseConfig.projectId = "configuration-absente";
+  firebaseConfig.appId = "configuration-absente";
+}
+
 const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 // ── App Check (reCAPTCHA v3) ────────────────────────────────────

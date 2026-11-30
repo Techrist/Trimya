@@ -35,7 +35,22 @@ function buildApp(): App {
   });
 }
 
-const app = buildApp();
-export const adminAuth: Auth = getAuth(app);
-export const adminDb: Firestore = getFirestore(app);
-export const adminMessaging: Messaging = getMessaging(app);
+/**
+ * Client créé au premier usage seulement : le build importe les routes API
+ * sans les exécuter, et doit réussir sans le secret (déploiements d'aperçu).
+ * Sans lui, l'erreur ci-dessus survient à la première requête.
+ */
+function lazy<T extends object>(create: (app: App) => T): T {
+  let instance: T | undefined;
+  return new Proxy({} as T, {
+    get(_empty, property) {
+      instance ??= create(buildApp());
+      const value = Reflect.get(instance, property, instance);
+      return typeof value === "function" ? value.bind(instance) : value;
+    },
+  });
+}
+
+export const adminAuth: Auth = lazy(getAuth);
+export const adminDb: Firestore = lazy(getFirestore);
+export const adminMessaging: Messaging = lazy(getMessaging);
