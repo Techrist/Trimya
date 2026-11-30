@@ -35,7 +35,9 @@ export default function App() {
       <SafeAreaProvider>
         <I18nProvider>
           <AppProvider>
-            <NavigationContainer theme={navTheme}>
+            {/* Web : on garde le titre du HTML. Sinon le nom de l'écran
+                (« Onboarding ») le remplace, y compris pour Google. */}
+            <NavigationContainer theme={navTheme} documentTitle={{ enabled: false }}>
               <RootNavigator />
             </NavigationContainer>
           </AppProvider>

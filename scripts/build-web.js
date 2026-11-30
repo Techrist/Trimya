@@ -183,4 +183,35 @@ if (target === 'pro') {
   }
 }
 
+// ─── Référencement : robots.txt, sitemap.xml, adresse canonique ──
+// Sans ces fichiers, la réécriture « ** → /index.html » de Firebase renvoie
+// la page de l'app à leur place.
+const siteUrl = target === 'pro' ? 'https://pro.trimya.app/' : 'https://app.trimya.app/';
+fs.writeFileSync(
+  path.join(absOut, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`,
+  'utf8',
+);
+fs.writeFileSync(
+  path.join(absOut, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    `  <url><loc>${siteUrl}</loc></url>\n` +
+    '</urlset>\n',
+  'utf8',
+);
+const indexFile = path.join(absOut, 'index.html');
+const indexHtml = fs.readFileSync(indexFile, 'utf8');
+const canonical = /<link rel="canonical" href="[^"]*" \/>/;
+if (!canonical.test(indexHtml)) {
+  console.error('[build-web] canonical link missing in index.html');
+  process.exit(1);
+}
+fs.writeFileSync(
+  indexFile,
+  indexHtml.replace(canonical, `<link rel="canonical" href="${siteUrl}" />`),
+  'utf8',
+);
+console.log('[build-web] wrote robots.txt, sitemap.xml and canonical URL');
+
 console.log(`\n[build-web] ✓ ${target.toUpperCase()} bundle ready in ${outDir}/\n`);
