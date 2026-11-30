@@ -1,250 +1,363 @@
 import Link from "next/link";
-import { type LucideIcon, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
+import { buttonStyles } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
+import Image from "next/image";
+import { Backdrop } from "./Backdrop";
 
 /**
- * Primitives partagées des pages marketing : Hero, FeatureCard, CTABand,
- * Section, etc. Volontairement légères en logique, beaucoup en composition.
+ * Primitives partagées des pages publiques. Elles posent le rythme commun
+ * (largeur, titres, boutons) ; chaque page compose ensuite librement.
  */
 
-// ─── Hero d'introduction de page ─────────────────────────────
+/** Mêmes limites que la barre du menu (88rem, marges 12 px puis 20 px). */
+export const CONTAINER = "mx-auto w-full max-w-[calc(88rem+2.5rem)] px-3 sm:px-5";
 
-interface HeroProps {
-  eyebrow?: string;
-  title: React.ReactNode;
-  description?: React.ReactNode;
-  primaryCta?: { label: string; href: string };
-  secondaryCta?: { label: string; href: string };
-  /** Mode "dark spotlight" : halo orange en arrière-plan. */
-  spotlight?: boolean;
+/** Bande de hero : pleine largeur, remonte sous le menu flottant. */
+export const HERO_BAND =
+  "stage relative isolate -mt-[4.75rem] overflow-hidden pt-[4.75rem]";
+/** Mêmes marges et même largeur maximale que la barre du menu. */
+export const HERO_GUTTER = "px-3 sm:px-5";
+export const HERO_INNER = "mx-auto w-full max-w-[88rem]";
+
+// ─── Lien-bouton (interne ou externe) ───────────────────────
+
+export interface Cta {
+  label: string;
+  href: string;
 }
 
-export function Hero({
-  eyebrow,
+export function ButtonLink({
+  label,
+  href,
+  variant,
+  size = "lg",
+  arrow,
+  className,
+}: Cta & {
+  variant?: "primary" | "ink" | "secondary" | "ghost";
+  size?: "sm" | "md" | "lg";
+  arrow?: boolean;
+  className?: string;
+}) {
+  const external = /^(https?:|mailto:)/.test(href);
+  const Icon = external ? ArrowUpRight : ArrowRight;
+  const content = (
+    <>
+      {label}
+      {(arrow ?? external) ? (
+        <Icon
+          aria-hidden
+          className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+          strokeWidth={2.4}
+        />
+      ) : null}
+    </>
+  );
+  const classes = cn(buttonStyles({ variant, size }), "group", className);
+  return external || href.startsWith("#") ? (
+    <a href={href} className={classes}>
+      {content}
+    </a>
+  ) : (
+    <Link href={href} className={classes}>
+      {content}
+    </Link>
+  );
+}
+
+// ─── Scène d'introduction de page ───────────────────────────
+
+export function PageHero({
   title,
   description,
   primaryCta,
   secondaryCta,
-  spotlight = false,
-}: HeroProps) {
-  return (
-    <section className="relative overflow-hidden">
-      {spotlight ? (
-        <>
-          {/* Halo orange à droite */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/30 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-32 top-40 h-72 w-72 rounded-full bg-accent/15 blur-3xl"
-          />
-        </>
-      ) : null}
-
-      <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          {eyebrow ? (
-            <p className="mb-4 inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="text-4xl font-bold leading-tight tracking-tight text-text sm:text-5xl lg:text-6xl">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mx-auto mt-6 max-w-2xl text-base text-text-muted sm:text-lg">
-              {description}
-            </p>
-          ) : null}
-
-          {(primaryCta || secondaryCta) && (
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              {primaryCta ? (
-                <Link
-                  href={primaryCta.href}
-                  className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-black transition-colors hover:bg-primary-dark"
-                >
-                  {primaryCta.label}
-                </Link>
-              ) : null}
-              {secondaryCta ? (
-                <Link
-                  href={secondaryCta.href}
-                  className="inline-flex h-12 items-center justify-center gap-1 rounded-lg border border-border bg-surface px-6 text-base font-semibold text-text transition-colors hover:border-text-dim hover:bg-surface-elevated"
-                >
-                  {secondaryCta.label}
-                  <ChevronRight className="h-4 w-4" strokeWidth={2.4} />
-                </Link>
-              ) : null}
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Section générique (avec optional title) ────────────────
-
-interface SectionProps {
-  eyebrow?: string;
-  title?: React.ReactNode;
+  visual,
+}: {
+  title: React.ReactNode;
   description?: React.ReactNode;
-  /** Couleur du bandeau eyebrow ; primary par défaut. */
-  eyebrowColor?: "primary" | "accent";
-  children: React.ReactNode;
-  className?: string;
-}
-
-export function Section({
-  eyebrow,
-  title,
-  description,
-  eyebrowColor = "primary",
-  children,
-  className = "",
-}: SectionProps) {
-  const eyebrowClass =
-    eyebrowColor === "primary"
-      ? "border-primary/30 bg-primary/10 text-primary"
-      : "border-accent/30 bg-accent/10 text-accent";
+  primaryCta?: Cta;
+  secondaryCta?: Cta;
+  /** Visuel à droite (desktop) ou sous le texte (mobile). */
+  visual?: React.ReactNode;
+}) {
   return (
-    <section className={`mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24 lg:px-8 ${className}`}>
-      {(eyebrow || title || description) && (
-        <div className="mx-auto max-w-3xl text-center">
-          {eyebrow ? (
-            <p
-              className={`mb-4 inline-block rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${eyebrowClass}`}
+    <section className={cn(HERO_BAND, HERO_GUTTER)}>
+      {/* Voile plus dense à gauche, là où se trouve le texte. */}
+      <Backdrop
+        src="/images/hero.webp"
+        priority
+        veil="bg-white/75 lg:bg-transparent lg:bg-gradient-to-r lg:from-white/95 lg:via-white/75 lg:to-white/20"
+      />
+      <div
+        className={cn(
+          HERO_INNER,
+          visual
+            ? "grid items-center gap-10 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:pt-16"
+            : "py-14 sm:py-20",
+        )}
+      >
+          <div className={cn("rise", visual ? "pb-2 lg:pb-16" : "max-w-4xl")}>
+            <h1
+              className={cn(
+                "font-bold leading-[1.02] tracking-[-0.03em]",
+                visual
+                  ? "text-[2.6rem] sm:text-6xl"
+                  : "text-[2.6rem] sm:text-6xl lg:text-7xl",
+              )}
             >
-              {eyebrow}
-            </p>
-          ) : null}
-          {title ? (
-            <h2 className="text-3xl font-bold tracking-tight text-text sm:text-4xl">
               {title}
-            </h2>
-          ) : null}
-          {description ? (
-            <p className="mx-auto mt-4 max-w-2xl text-base text-text-muted sm:text-lg">
-              {description}
-            </p>
-          ) : null}
-        </div>
-      )}
-      <div className="mt-12">{children}</div>
+            </h1>
+            {description ? (
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
+                {description}
+              </p>
+            ) : null}
+            {primaryCta || secondaryCta ? (
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                {primaryCta ? <ButtonLink {...primaryCta} arrow /> : null}
+                {secondaryCta ? (
+                  <ButtonLink {...secondaryCta} variant="secondary" />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          {visual ? <div className="rise rise-3 self-end">{visual}</div> : null}
+      </div>
     </section>
   );
 }
 
-// ─── Carte de feature (icône colorée + titre + texte) ───────
+// ─── Titre de section, aligné à gauche (éditorial) ──────────
 
-interface FeatureCardProps {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  /** Couleur de l'accent icône. */
-  tone?: "primary" | "accent" | "success";
-}
-
-export function FeatureCard({
-  icon: Icon,
+export function SectionHeading({
   title,
   description,
-  tone = "primary",
-}: FeatureCardProps) {
-  const toneClasses = {
-    primary: "bg-primary/15 text-primary",
-    accent: "bg-accent/15 text-accent",
-    success: "bg-success/15 text-success",
-  }[tone];
+  className,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-text-dim">
-      <div
-        className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${toneClasses}`}
-      >
-        <Icon className="h-6 w-6" strokeWidth={2.2} />
-      </div>
-      <h3 className="text-lg font-bold text-text">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-text-muted">{description}</p>
+    <div className={cn("max-w-2xl", className)}>
+      <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-[2.75rem]">
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-4 text-base leading-relaxed text-text-muted sm:text-lg">
+          {description}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-// ─── Bande de CTA (fond gradient) ────────────────────────────
+// ─── Liste cochée ───────────────────────────────────────────
 
-interface CTABandProps {
-  title: React.ReactNode;
-  description?: React.ReactNode;
-  primaryCta: { label: string; href: string };
-  secondaryCta?: { label: string; href: string };
+export function CheckList({
+  items,
+  onDark = false,
+  className,
+}: {
+  items: string[];
+  onDark?: boolean;
+  className?: string;
+}) {
+  return (
+    <ul className={cn("space-y-3", className)}>
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3">
+          <Check
+            aria-hidden
+            className={cn(
+              "mt-0.5 h-4 w-4 shrink-0",
+              onDark ? "text-sun" : "text-primary-ink",
+            )}
+            strokeWidth={3}
+          />
+          <span
+            className={cn(
+              "text-sm leading-relaxed",
+              onDark ? "text-on-ink" : "text-text",
+            )}
+          >
+            {item}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 }
+
+// ─── Liste de fonctionnalités groupées (sans cartes) ────────
+
+export interface FeatureGroup {
+  title: string;
+  intro: string;
+  items: { title: string; description: string }[];
+}
+
+export function FeatureGroups({ groups }: { groups: FeatureGroup[] }) {
+  return (
+    <div className="divide-y divide-border border-y border-border">
+      {groups.map((group) => (
+        <div
+          key={group.title}
+          className="reveal grid gap-6 py-10 lg:grid-cols-[18rem_1fr] lg:gap-14 lg:py-14"
+        >
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h3 className="font-display text-2xl font-bold tracking-tight">
+              {group.title}
+            </h3>
+            <p className="mt-2 text-sm text-text-muted">{group.intro}</p>
+          </div>
+          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {group.items.map((item) => (
+              <div
+                key={item.title}
+                className="group border-l-2 border-border pl-4 transition-colors hover:border-primary"
+              >
+                <dt className="font-semibold">{item.title}</dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-text-muted">
+                  {item.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Étapes en frise ────────────────────────────────────────
+
+export function Steps({
+  steps,
+}: {
+  steps: { title: string; description: string }[];
+}) {
+  return (
+    <ol className="ml-5 grid gap-0 md:ml-0 md:grid-cols-3">
+      {steps.map((step, i) => (
+        <li
+          key={step.title}
+          className="reveal relative border-l border-dashed border-text-dim/40 pb-10 pl-8 last:pb-0 md:border-l-0 md:border-t md:pb-0 md:pl-0 md:pr-10 md:pt-10"
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "absolute -left-5 top-0 flex h-10 w-10 items-center justify-center rounded-full font-display text-lg font-bold md:-top-5 md:left-0",
+              i === steps.length - 1
+                ? "bg-primary text-ink"
+                : "border border-border bg-surface text-text shadow-soft",
+            )}
+          >
+            {i + 1}
+          </span>
+          <h3 className="font-display text-xl font-bold tracking-tight">
+            {step.title}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-text-muted">
+            {step.description}
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// ─── Accordéon de questions ─────────────────────────────────
+
+export function FaqList({
+  items,
+  headingLevel = "h3",
+}: {
+  items: readonly { question: string; answer: string }[];
+  headingLevel?: "h2" | "h3";
+}) {
+  const Heading = headingLevel;
+  return (
+    <div className="space-y-3">
+      {items.map((item) => (
+        <details
+          key={item.question}
+          className="group rounded-2xl border border-border bg-surface transition-shadow open:shadow-soft"
+        >
+          <summary className="flex items-start justify-between gap-4 rounded-2xl p-5 sm:px-6">
+            <Heading className="font-sans text-base font-semibold">
+              {item.question}
+            </Heading>
+            <span
+              aria-hidden
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-elevated transition-[transform,background-color] group-open:rotate-45 group-open:bg-primary"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.4} />
+            </span>
+          </summary>
+          <p className="px-5 pb-6 text-sm leading-relaxed text-text-muted sm:px-6 sm:text-base">
+            {item.answer}
+          </p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+// ─── Appel à l'action final ─────────────────────────────────
 
 export function CTABand({
   title,
   description,
   primaryCta,
   secondaryCta,
-}: CTABandProps) {
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  primaryCta: Cta;
+  secondaryCta?: Cta;
+}) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent via-primary to-primary-dark p-10 sm:p-14">
-        <div className="relative mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-black sm:text-4xl">
+    <section className="relative isolate mt-16 overflow-hidden bg-ink text-on-ink sm:mt-24">
+      {/* Photo : bandeau au-dessus du texte sur mobile, moitié droite ensuite.
+          Le dégradé la fond dans le charbon, côté texte. */}
+      <div
+        aria-hidden
+        className="relative aspect-[16/10] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[min(58%,64rem)]"
+      >
+        <Image
+          src="/images/appel.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          className="object-cover object-[80%_20%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink to-transparent to-45% lg:bg-gradient-to-r lg:to-55%" />
+      </div>
+      <div className={cn(CONTAINER, "pb-14 pt-4 lg:flex lg:min-h-[30rem] lg:items-center lg:py-20")}>
+        <div className="reveal max-w-2xl lg:max-w-[40%] xl:max-w-xl">
+          <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl">
             {title}
           </h2>
           {description ? (
-            <p className="mx-auto mt-4 max-w-2xl text-base text-black/85 sm:text-lg">
+            <p className="mt-4 text-base text-on-ink-muted sm:text-lg">
               {description}
             </p>
           ) : null}
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href={primaryCta.href}
-              className="inline-flex h-12 items-center justify-center rounded-lg bg-black px-6 text-base font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              {primaryCta.label}
-            </Link>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-wrap">
+            <ButtonLink {...primaryCta} arrow />
             {secondaryCta ? (
-              <Link
-                href={secondaryCta.href}
-                className="inline-flex h-12 items-center justify-center gap-1 rounded-lg border border-black/30 bg-black/10 px-6 text-base font-semibold text-black transition-colors hover:bg-black/20"
-              >
-                {secondaryCta.label}
-              </Link>
+              <ButtonLink
+                {...secondaryCta}
+                variant="ghost"
+                className="border border-white/25 text-on-ink hover:bg-white/10 hover:text-white"
+              />
             ) : null}
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-// ─── Liste cochée (bullets avec ✓) ────────────────────────
-
-interface CheckListProps {
-  items: string[];
-  tone?: "primary" | "accent" | "white";
-}
-
-export function CheckList({ items, tone = "primary" }: CheckListProps) {
-  const dotClass = {
-    primary: "bg-primary text-black",
-    accent: "bg-accent text-black",
-    white: "bg-white text-black",
-  }[tone];
-  return (
-    <ul className="space-y-3">
-      {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-3">
-          <span
-            className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${dotClass} text-xs font-bold`}
-          >
-            ✓
-          </span>
-          <span className="text-sm text-text-muted">{item}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

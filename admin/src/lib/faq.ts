@@ -23,6 +23,11 @@ export const FAQ: FaqItem[] = [
       "Trimya est une application de carte de fidélité digitale et un logiciel de gestion pour les salons de coiffure et les barbiers en Afrique. Le client garde sa carte de fidélité sous forme de QR code dans son téléphone, le salon la scanne avec une tablette ou un téléphone, et la coupe offerte se déclenche automatiquement. Il y a deux applications : Trimya pour les clients (gratuite) et Trimya Pro pour les salons et les chaînes de salons.",
   },
   {
+    question: "Trimya convient-il à la coiffure homme, femme et enfant ?",
+    answer:
+      "Oui. Trimya s'adresse aux salons de coiffure et aux barbiers, pour la coiffure homme, la coiffure femme ou la coiffure enfant. Chaque salon choisit son seuil de fidélité, de 1 à 20 coupes. Pour la réservation en ligne (plan Pro), les services proposés sont la coupe, la barbe, la coupe avec barbe, la coloration et « autre », par exemple pour des tresses.",
+  },
+  {
     question: "Comment fonctionne la carte de fidélité d'un salon de coiffure sur Trimya ?",
     answer:
       "Le client présente son QR code, le salon le scanne en moins de 3 secondes et le compteur de coupes augmente. Par défaut, 4 coupes sont payées et la 5ᵉ est offerte. Le salon peut choisir son propre seuil, de 1 à 20 coupes. Le client reçoit une notification quand sa coupe offerte est disponible.",
@@ -44,7 +49,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     question: "Combien coûte Trimya pour un salon de coiffure ?",
-    answer: `Un salon individuel peut démarrer gratuitement avec le plan ${plan("free").name} (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). Les plans payants sont ${plan("standard").name} à ${formatPrice(plan("standard").price)} par mois et ${plan("pro").name} à ${formatPrice(plan("pro").price)} par mois. Pour les chaînes jusqu'à 5 salons : ${plan("enterprise_standard").name} à ${formatPrice(plan("enterprise_standard").price)} par mois et ${plan("enterprise").name} à ${formatPrice(plan("enterprise").price)} par mois. Sans engagement, le renouvellement n'est pas automatique.`,
+    answer: `Un salon individuel peut démarrer gratuitement avec le plan ${plan("free").name} (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). Les plans payants sont ${plan("standard").name} à ${formatPrice(plan("standard").price)} par mois et ${plan("pro").name} à ${formatPrice(plan("pro").price)} par mois. Pour les chaînes : ${plan("enterprise_standard").name} (jusqu'à 5 salons) à ${formatPrice(plan("enterprise_standard").price)} par mois et ${plan("enterprise").name} (salons illimités) à ${formatPrice(plan("enterprise").price)} par mois. Sans engagement, le renouvellement n'est pas automatique.`,
   },
   {
     question: "Existe-t-il un essai gratuit pour les salons ?",

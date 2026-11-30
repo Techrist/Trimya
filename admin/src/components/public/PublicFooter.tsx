@@ -1,137 +1,106 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Mail, MessageCircle, Globe } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
+import { Brand } from "@/components/Brand";
+import { Backdrop } from "./Backdrop";
+import { CONTAINER } from "./primitives";
+import { path, type Locale, type RouteKey } from "@/i18n/routes";
 
-/**
- * Footer global trimya.app — liens produit, légal, contact, social.
- */
-export function PublicFooter() {
+/** Footer global trimya.app : produit, entreprise, légal, contact. */
+
+const COPY = {
+  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés." },
+  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved." },
+};
+
+function columns(locale: Locale) {
+  const t = COPY[locale];
+  const page = (key: RouteKey & keyof typeof t) => ({ href: path(key, locale), label: t[key] });
+  return [
+    { title: t.product, links: [page("clients"), page("salons"), page("chains"), page("pricing"), page("faq")] },
+    {
+      title: t.company,
+      links: [
+        { href: path("contact", locale), label: t.sales },
+        { href: "mailto:contact@trimya.app", label: "contact@trimya.app" },
+        { href: "https://wa.me/237692979345", label: "WhatsApp" },
+      ],
+    },
+    { title: t.legal, links: [page("privacy"), page("terms"), page("proTerms")] },
+  ];
+}
+
+const LINK =
+  "inline-block py-1 text-sm text-on-ink-muted transition-colors hover:text-white";
+
+export function PublicFooter({ locale }: { locale: Locale }) {
+  const t = COPY[locale];
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-          {/* Brand + tagline */}
-          <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2.5">
-              <Image
-                src="/logo-mark.png"
-                alt="Trimya"
-                width={32}
-                height={32}
-                className="h-8 w-8 object-contain"
-              />
-              <span className="text-base font-bold">Trimya</span>
-            </Link>
-            <p className="mt-3 text-sm text-text-muted">
-              La fidélité, à la vitesse d&apos;une coupe.
-            </p>
-            <p className="mt-1 text-xs text-text-dim">Yaoundé, Cameroun</p>
+    <footer className="relative isolate overflow-hidden bg-ink text-on-ink">
+      <Backdrop src="/images/footer.webp" className="object-right" />
+      <div className={CONTAINER}>
+        {/* Le filet sépare le pied de page de l'appel à l'action. */}
+        <div className="border-t border-white/10 py-14">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div className="col-span-full lg:col-span-1">
+              <Brand onDark href={path("home", locale)} />
+              <p className="font-display mt-6 max-w-xs text-2xl font-bold leading-tight">
+                {t.motto}
+              </p>
+              <p className="mt-3 text-sm text-on-ink-muted">{t.city}</p>
+            </div>
+
+            {columns(locale).map((col) => (
+              <div key={col.title}>
+                <h2 className="font-sans text-sm font-semibold text-sun">
+                  {col.title}
+                </h2>
+                <ul className="mt-4 space-y-1.5">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      {/^(https?:|mailto:)/.test(l.href) ? (
+                        <a
+                          href={l.href}
+                          target={l.href.startsWith("http") ? "_blank" : undefined}
+                          rel="noopener noreferrer"
+                          className={`${LINK} break-words [overflow-wrap:anywhere]`}
+                        >
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href} className={LINK}>
+                          {l.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
-          {/* Produit */}
-          <Section
-            title="Produit"
-            links={[
-              { href: "/clients", label: "Pour les clients" },
-              { href: "/salons", label: "Pour les salons" },
-              { href: "/proprietaires", label: "Pour les chaînes" },
-              { href: "/tarifs", label: "Tarifs" },
-              { href: "/faq", label: "Questions fréquentes" },
-            ]}
-          />
-
-          {/* Entreprise */}
-          <Section
-            title="Entreprise"
-            links={[
-              { href: "/contact", label: "Contact commercial" },
-              { href: "mailto:contact@trimya.app", label: "contact@trimya.app" },
-              { href: "https://wa.me/237692979345", label: "WhatsApp" },
-            ]}
-          />
-
-          {/* Légal */}
-          <Section
-            title="Légal"
-            links={[
-              { href: "/privacy", label: "Politique de confidentialité" },
-              { href: "/cgu", label: "CGU Client" },
-              { href: "/cgu-pro", label: "CGU Pro" },
-            ]}
-          />
-        </div>
-
-        {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-text-dim sm:flex-row sm:items-center">
-          <p>
-            © {new Date().getFullYear()} Trimya. Tous droits réservés.
-          </p>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://wa.me/237692979345"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-text"
-              aria-label="WhatsApp"
-            >
-              <MessageCircle className="h-4 w-4" strokeWidth={2} />
-              <span>+237 692 979 345</span>
-            </a>
-            <a
-              href="mailto:contact@trimya.app"
-              className="inline-flex items-center gap-1.5 hover:text-text"
-              aria-label="Email"
-            >
-              <Mail className="h-4 w-4" strokeWidth={2} />
-              <span>contact@trimya.app</span>
-            </a>
+          <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-on-ink-muted sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} Trimya. {t.rights}</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a
+                href="https://wa.me/237692979345"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 py-1 hover:text-white"
+              >
+                <MessageCircle aria-hidden className="h-4 w-4" />
+                +237 692 979 345
+              </a>
+              <a
+                href="mailto:contact@trimya.app"
+                className="inline-flex items-center gap-1.5 py-1 hover:text-white"
+              >
+                <Mail aria-hidden className="h-4 w-4" />
+                contact@trimya.app
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </footer>
-  );
-}
-
-interface SectionProps {
-  title: string;
-  links: { href: string; label: string }[];
-}
-
-function Section({ title, links }: SectionProps) {
-  return (
-    <div>
-      <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-        {title}
-      </h3>
-      <ul className="mt-4 space-y-2.5">
-        {links.map((l) => {
-          const external = l.href.startsWith("http") || l.href.startsWith("mailto");
-          if (external) {
-            return (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  target={l.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  className="text-sm text-text-muted hover:text-text"
-                >
-                  {l.label}
-                </a>
-              </li>
-            );
-          }
-          return (
-            <li key={l.href}>
-              <Link
-                href={l.href}
-                className="text-sm text-text-muted hover:text-text"
-              >
-                {l.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }

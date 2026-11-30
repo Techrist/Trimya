@@ -9,11 +9,11 @@ interface KpiCardProps {
   tone?: "primary" | "accent" | "success" | "neutral";
 }
 
-const TONE_BG: Record<NonNullable<KpiCardProps["tone"]>, string> = {
-  primary: "bg-primary/10 text-primary",
-  accent: "bg-accent/10 text-accent",
-  success: "bg-success/10 text-success",
-  neutral: "bg-surface-elevated text-text-muted",
+const TONE_ICON: Record<NonNullable<KpiCardProps["tone"]>, string> = {
+  primary: "text-primary-ink",
+  accent: "text-accent",
+  success: "text-success",
+  neutral: "text-text-dim",
 };
 
 export function KpiCard({
@@ -24,23 +24,14 @@ export function KpiCard({
   tone = "primary",
 }: KpiCardProps) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 md:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-          {label}
-        </span>
+    <div className="min-w-0 rounded-3xl border border-border bg-surface p-4 shadow-soft md:p-5">
+      <div className="flex items-center gap-2">
         {Icon ? (
-          <span
-            className={cn(
-              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg md:h-9 md:w-9",
-              TONE_BG[tone],
-            )}
-          >
-            <Icon className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.2} />
-          </span>
+          <Icon aria-hidden className={cn("h-4 w-4 shrink-0", TONE_ICON[tone])} strokeWidth={2.4} />
         ) : null}
+        <span className="text-sm font-medium text-text-muted">{label}</span>
       </div>
-      <div className="mt-3 truncate text-2xl font-bold text-text md:text-3xl">
+      <div className="font-display mt-3 break-words text-2xl font-bold tabular-nums tracking-tight text-text md:text-3xl">
         {value}
       </div>
       {hint ? (

@@ -10,6 +10,7 @@ import { db } from "@/lib/firebase-client";
 import { adminFetch } from "@/lib/auth-client";
 import type { Owner, Salon } from "@/lib/types";
 import { isOwnerEnterpriseActive } from "@/lib/plans";
+import { confirmDialog } from "@/lib/dialog";
 
 /**
  * Section d'assignation/retrait d'un propriétaire sur la fiche salon.
@@ -70,9 +71,9 @@ export function SalonOwnerSection({ salon }: { salon: Salon }) {
   async function remove() {
     if (!salon.ownerId) return;
     if (
-      !window.confirm(
+      !(await confirmDialog(
         "Retirer ce salon du propriétaire ? Le salon retrouvera son plan individuel.",
-      )
+      ))
     )
       return;
     setBusy(true);
@@ -111,17 +112,17 @@ export function SalonOwnerSection({ salon }: { salon: Salon }) {
       {owner ? (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-elevated/40 p-3">
           <div className="flex items-center gap-3">
-            <Building2 className="h-5 w-5 text-primary" />
+            <Building2 className="h-5 w-5 text-primary-ink" />
             <div>
               <div className="text-sm font-semibold">{owner.name}</div>
               <div className="text-xs text-text-dim">{owner.email}</div>
               <div className="mt-0.5 text-xs">
                 {isOwnerEnterpriseActive(owner) ? (
-                  <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+                  <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">
                     Entreprise actif
                   </span>
                 ) : (
-                  <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                  <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] font-bold text-text-muted">
                     Plan non actif
                   </span>
                 )}
@@ -131,7 +132,7 @@ export function SalonOwnerSection({ salon }: { salon: Salon }) {
           <div className="flex flex-col gap-1 items-end">
             <Link
               href={`/dashboard/owners/${owner.id}`}
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-primary-ink hover:underline"
             >
               <ExternalLink className="h-3 w-3" />
               Fiche

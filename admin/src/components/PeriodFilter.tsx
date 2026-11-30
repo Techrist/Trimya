@@ -19,7 +19,7 @@ export function PeriodFilter({
   return (
     <div
       role="tablist"
-      className="inline-flex rounded-lg border border-border bg-surface p-1"
+      className="inline-flex max-w-full overflow-x-auto rounded-full border border-border bg-surface p-1"
     >
       {options.map((p) => (
         <button
@@ -29,9 +29,9 @@ export function PeriodFilter({
           aria-selected={value === p}
           onClick={() => onChange(p)}
           className={cn(
-            "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+            "shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-xs sm:px-3.5 font-semibold transition-colors",
             value === p
-              ? "bg-primary text-black"
+              ? "bg-ink text-on-ink"
               : "text-text-muted hover:text-text",
           )}
         >

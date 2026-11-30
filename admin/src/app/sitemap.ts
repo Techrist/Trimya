@@ -1,72 +1,39 @@
 import type { MetadataRoute } from "next";
+import { LOCALES, ROUTE_KEYS, path, type RouteKey } from "@/i18n/routes";
+
+const BASE = "https://www.trimya.app";
+
+const SETTINGS: Record<RouteKey, { changeFrequency: "monthly" | "yearly"; priority: number }> = {
+  home: { changeFrequency: "monthly", priority: 1 },
+  clients: { changeFrequency: "monthly", priority: 0.9 },
+  salons: { changeFrequency: "monthly", priority: 0.9 },
+  chains: { changeFrequency: "monthly", priority: 0.8 },
+  pricing: { changeFrequency: "monthly", priority: 0.9 },
+  faq: { changeFrequency: "monthly", priority: 0.8 },
+  contact: { changeFrequency: "yearly", priority: 0.7 },
+  privacy: { changeFrequency: "yearly", priority: 0.3 },
+  terms: { changeFrequency: "yearly", priority: 0.3 },
+  proTerms: { changeFrequency: "yearly", priority: 0.3 },
+};
+
+const url = (p: string) => (p === "/" ? BASE : `${BASE}${p}`);
 
 /**
- * Génère /sitemap.xml automatiquement à partir des routes publiques.
- * Mise à jour à chaque build Vercel.
+ * /sitemap.xml : chaque page dans chaque langue, avec ses équivalents. Pas de
+ * date de modification : l'heure du build n'informe pas les moteurs.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://www.trimya.app";
-  const now = new Date();
-  return [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/clients`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/salons`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/proprietaires`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/tarifs`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/faq`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/cgu`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/cgu-pro`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-  ];
+  return ROUTE_KEYS.flatMap((key) =>
+    LOCALES.map((locale) => ({
+      url: url(path(key, locale)),
+      ...SETTINGS[key],
+      alternates: {
+        languages: {
+          fr: url(path(key, "fr")),
+          en: url(path(key, "en")),
+          "x-default": url(path(key, "fr")),
+        },
+      },
+    })),
+  );
 }

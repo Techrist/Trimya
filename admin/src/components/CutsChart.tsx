@@ -9,6 +9,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import { AXIS, GRID_STROKE, TOOLTIP } from "./chart-theme";
 
 export interface DailyPoint {
   date: string; // dd/MM
@@ -28,36 +29,24 @@ export function CutsChart({ data }: { data: DailyPoint[] }) {
             <stop offset="100%" stopColor="#FF5722" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid stroke="#2A2A2A" vertical={false} />
+        <CartesianGrid stroke={GRID_STROKE} vertical={false} />
         <XAxis
           dataKey="date"
-          stroke="#A1A1AA"
-          fontSize={11}
-          tickLine={false}
-          axisLine={false}
+          {...AXIS}
         />
         <YAxis
-          stroke="#A1A1AA"
-          fontSize={11}
-          tickLine={false}
-          axisLine={false}
+          {...AXIS}
           width={32}
           allowDecimals={false}
         />
         <Tooltip
-          contentStyle={{
-            background: "#141414",
-            border: "1px solid #2A2A2A",
-            borderRadius: 8,
-            color: "#fff",
-            fontSize: 12,
-          }}
+          {...TOOLTIP}
           cursor={{ stroke: "#FF5722", strokeWidth: 1, strokeDasharray: "4 4" }}
-          labelStyle={{ color: "#A1A1AA" }}
         />
         <Area
           type="monotone"
           dataKey="cuts"
+          name="Coupes"
           stroke="#FF5722"
           strokeWidth={2}
           fill="url(#cuts-grad)"

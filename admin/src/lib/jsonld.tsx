@@ -1,4 +1,5 @@
-import { PLANS } from "./site-plans";
+import { plansFor } from "./site-plans";
+import { path, type Locale } from "@/i18n/routes";
 import type { FaqItem } from "./faq";
 
 /**
@@ -29,12 +30,15 @@ export function JsonLd({ data }: { data: unknown }) {
 }
 
 /** Fil d'Ariane : la page courante est le dernier élément. */
-export function breadcrumbList(items: { name: string; path: string }[]) {
+export function breadcrumbList(
+  items: { name: string; path: string }[],
+  locale: Locale = "fr",
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { name: "Accueil", path: "/" },
+      { name: locale === "fr" ? "Accueil" : "Home", path: path("home", locale) },
       ...items,
     ].map((item, index) => ({
       "@type": "ListItem",
@@ -59,80 +63,37 @@ export function faqPage(items: FaqItem[]) {
 }
 
 /** Un « Offer » par plan tarifaire, en FCFA (code ISO XAF). */
-function planOffers() {
-  return PLANS.map((plan) => ({
+function planOffers(locale: Locale) {
+  return plansFor(locale).map((plan) => ({
     "@type": "Offer",
     name: plan.name,
     description: `${plan.description}. ${plan.audience}.`,
     category: plan.audience,
     price: String(plan.price),
     priceCurrency: "XAF",
-    url: `${SITE_URL}/tarifs`,
+    url: `${SITE_URL}${path("pricing", locale)}`,
   }));
 }
 
-/** Graphe de la page d'accueil : organisation, site et les deux apps. */
-export function siteGraph() {
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": ORG_ID,
-        name: "Trimya",
-        url: SITE_URL,
-        logo: `${SITE_URL}/logo-mark.png`,
-        email: "contact@trimya.app",
-        telephone: "+237692979345",
-        description:
-          "Trimya édite une application de carte de fidélité digitale et un logiciel de gestion pour les salons de coiffure et les barbiers en Afrique.",
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: "Yaoundé",
-          addressCountry: "CM",
-        },
-        areaServed: [
-          { "@type": "Country", name: "Cameroun" },
-          { "@type": "Continent", name: "Afrique" },
-        ],
-        knowsAbout: [
+/** Textes du graphe dans chaque langue. */
+const GRAPH = {
+  fr: {
+    org: "Trimya édite une application de carte de fidélité digitale et un logiciel de gestion pour les salons de coiffure et les barbiers en Afrique.",
+    cameroon: "Cameroun",
+    africa: "Afrique",
+    clientAlt: "Trimya carte de fidélité coiffeur",
+    proAlt: "Logiciel de gestion de salon de coiffure Trimya Pro",
+    free: "Gratuit pour les clients",
+    knows: [
           "carte de fidélité pour salon de coiffure",
           "gestion de salon de coiffure",
           "fidélisation des clients de coiffeurs et barbiers",
           "réservation en ligne pour salon de coiffure",
         ],
-        contactPoint: {
-          "@type": "ContactPoint",
-          contactType: "customer support",
-          email: "contact@trimya.app",
-          telephone: "+237692979345",
-          availableLanguage: ["French"],
-        },
-      },
-      {
-        "@type": "WebSite",
-        "@id": WEBSITE_ID,
-        url: SITE_URL,
-        name: "Trimya",
-        inLanguage: "fr",
-        publisher: { "@id": ORG_ID },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": CLIENT_APP_ID,
-        name: "Trimya",
-        alternateName: "Trimya carte de fidélité coiffeur",
-        url: "https://app.trimya.app",
-        applicationCategory: "LifestyleApplication",
-        operatingSystem: "Web",
-        inLanguage: ["fr", "en"],
-        description:
+    clientDesc:
           "Application de carte de fidélité digitale pour les clients de salons de coiffure et de barbiers : carte par QR code, coupe offerte automatique, réservation en ligne, file d'attente, messagerie avec le salon.",
-        audience: {
-          "@type": "Audience",
-          audienceType: "Clients de salons de coiffure et de barbiers",
-        },
-        featureList: [
+    clientAudience: "Clients de salons de coiffure et de barbiers",
+    clientFeatures: [
           "Carte de fidélité par QR code",
           "Coupe offerte automatique (4 coupes payées, la 5ᵉ offerte par défaut)",
           "Notification quand la coupe offerte est disponible",
@@ -143,30 +104,10 @@ export function siteGraph() {
           "Coupe à domicile",
           "Abonnement coupes illimitées selon le plan du salon",
         ],
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "XAF",
-          description: "Gratuit pour les clients",
-        },
-        publisher: { "@id": ORG_ID },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": PRO_APP_ID,
-        name: "Trimya Pro",
-        alternateName: "Logiciel de gestion de salon de coiffure Trimya Pro",
-        url: "https://pro.trimya.app",
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        inLanguage: ["fr", "en"],
-        description:
+    proDesc:
           "Logiciel de gestion pour salons de coiffure, barbiers et chaînes de salons : scan de cartes de fidélité par QR code, fiches clients, équipe, réservations, statistiques et gestion multi-salons.",
-        audience: {
-          "@type": "BusinessAudience",
-          audienceType: "Salons de coiffure, barbiers et chaînes de salons",
-        },
-        featureList: [
+    proAudience: "Salons de coiffure, barbiers et chaînes de salons",
+    proFeatures: [
           "Scanner QR de cartes de fidélité",
           "Fiches clients avec historique, notes privées et clients VIP",
           "Gestion de l'équipe et statistiques par coiffeur",
@@ -180,7 +121,104 @@ export function siteGraph() {
           "Carte de fidélité partagée entre les salons d'une chaîne",
           "Transfert de coiffeurs entre salons",
         ],
-        offers: planOffers(),
+  },
+  en: {
+    org: "Trimya publishes a digital loyalty card app and management software for barbershops and hair salons in Africa.",
+    cameroon: "Cameroon",
+    africa: "Africa",
+    clientAlt: "Trimya barber loyalty card",
+    proAlt: "Trimya Pro salon management software",
+    free: "Free for clients",
+    knows: ["salon loyalty cards", "salon management", "client loyalty for barbers", "online salon booking"],
+    clientDesc: "Digital loyalty card app for barbershop and hair salon clients: QR code card, automatic free haircut, online booking, queue and messaging with the salon.",
+    clientAudience: "Barbershop and hair salon clients",
+    clientFeatures: ["QR code loyalty card", "Automatic free haircut (pay for 4, 5th free by default)", "Notification when the free haircut is available", "Online slot booking", "“On my way” queue", "Messaging with the salon", "Barber ratings", "At-home haircuts", "Unlimited haircut subscription, depending on the salon's plan"],
+    proDesc: "Management software for barbershops, hair salons and salon chains: QR loyalty card scanning, client profiles, team, bookings, statistics and multi-salon management.",
+    proAudience: "Barbershops, hair salons and salon chains",
+    proFeatures: ["QR loyalty card scanner", "Client profiles with history, private notes and VIP clients", "Team management and stats per barber", "Online booking", "Client messaging and message templates", "Targeted client notifications", "“On my way” queue", "Opening hours and revenue statistics", "Unlimited haircut subscription for clients", "Multi-salon management with a consolidated dashboard", "Loyalty card shared between the salons of a chain", "Barber transfers between salons"],
+  },
+};
+
+/** Graphe de la page d'accueil : organisation, site et les deux apps. */
+export function siteGraph(locale: Locale = "fr") {
+  const t = GRAPH[locale];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": ORG_ID,
+        name: "Trimya",
+        url: SITE_URL,
+        logo: `${SITE_URL}/logo-mark.png`,
+        email: "contact@trimya.app",
+        telephone: "+237692979345",
+        description: t.org,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Yaoundé",
+          addressCountry: "CM",
+        },
+        areaServed: [
+          { "@type": "Country", name: t.cameroon },
+          { "@type": "Continent", name: t.africa },
+        ],
+        knowsAbout: t.knows,
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "contact@trimya.app",
+          telephone: "+237692979345",
+          availableLanguage: ["French"],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        url: SITE_URL,
+        name: "Trimya",
+        inLanguage: ["fr", "en"],
+        publisher: { "@id": ORG_ID },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": CLIENT_APP_ID,
+        name: "Trimya",
+        alternateName: t.clientAlt,
+        url: "https://app.trimya.app",
+        applicationCategory: "LifestyleApplication",
+        operatingSystem: "Web",
+        inLanguage: ["fr", "en"],
+        description: t.clientDesc,
+        audience: {
+          "@type": "Audience",
+          audienceType: t.clientAudience,
+        },
+        featureList: t.clientFeatures,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "XAF",
+          description: t.free,
+        },
+        publisher: { "@id": ORG_ID },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": PRO_APP_ID,
+        name: "Trimya Pro",
+        alternateName: t.proAlt,
+        url: "https://pro.trimya.app",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        inLanguage: ["fr", "en"],
+        description: t.proDesc,
+        audience: {
+          "@type": "BusinessAudience",
+          audienceType: t.proAudience,
+        },
+        featureList: t.proFeatures,
+        offers: planOffers(locale),
         publisher: { "@id": ORG_ID },
       },
     ],

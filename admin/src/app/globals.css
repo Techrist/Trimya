@@ -1,27 +1,53 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0a0a0a;
-  --color-surface: #141414;
-  --color-surface-elevated: #1f1f1f;
-  --color-border: #2a2a2a;
+/* ───── Système de design Trimya ─────────────────────────────
+   Les couleurs de marque ne changent pas : orange #FF5722, jaune #FFEB3B
+   et le charbon du logo. Elles sont posées sur des fonds clairs.
 
-  --color-text: #ffffff;
-  --color-text-muted: #a1a1aa;
-  --color-text-dim: #6b6b70;
+   Contrastes (sur blanc) :
+   - primary  : aplats uniquement, avec du texte `ink` dessus.
+   - primary-ink / accent : versions foncées réservées au texte.
+   - sun      : aplats et surlignages, jamais en couleur de texte.
+   ──────────────────────────────────────────────────────────── */
+@theme {
+  --color-bg: #f5f4f1;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #efede8;
+  --color-border: #e4e1da;
+
+  --color-text: #1a1817;
+  --color-text-muted: #55504b;
+  --color-text-dim: #6f6963;
+
+  --color-ink: #1a1817;
+  --color-ink-soft: #2a2725;
+  --color-on-ink: #f7f5f1;
+  --color-on-ink-muted: #bdb6ae;
 
   --color-primary: #ff5722;
-  --color-primary-dark: #e64a19;
-  --color-accent: #ffeb3b;
+  --color-primary-dark: #f04a16;
+  --color-primary-ink: #b93a0b;
+  --color-primary-wash: #fff0ea;
+  --color-sun: #ffeb3b;
+  --color-sun-wash: #fffbe0;
+  --color-accent: #7a5200;
 
-  --color-success: #22c55e;
-  --color-danger: #ef4444;
+  --color-success: #0e5c2c;
+  --color-danger: #b91c1c;
 
   --color-gradient-start: #ffeb3b;
   --color-gradient-end: #ff5722;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display-face);
+
+  --shadow-soft: 0 1px 2px rgb(26 24 23 / 0.04), 0 8px 24px -12px rgb(26 24 23 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(26 24 23 / 0.05), 0 24px 48px -20px rgb(26 24 23 / 0.22);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -37,14 +63,258 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ───── Prose styling pour pages légales ───── */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display-face), var(--font-sans), sans-serif;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary-ink);
+  outline-offset: 2px;
+}
+
+:where(button, [role="button"], summary, select) {
+  cursor: pointer;
+}
+
+:where(button):disabled {
+  cursor: not-allowed;
+}
+
+/* Champs natifs (pages de la console) */
+:where(input, select, textarea) {
+  accent-color: var(--color-primary);
+}
+
+/* ───── Motifs de marque ───── */
+
+/* Soulignement « au feutre » sous les mots-clés des titres. */
+.marker {
+  background: linear-gradient(
+    transparent 66%,
+    var(--color-sun) 66%,
+    var(--color-sun) 92%,
+    transparent 92%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.06em;
+}
+
+/* Scène du hero : lumière chaude et douce, venue du bas. */
+.stage {
+  background:
+    radial-gradient(80% 60% at 70% 100%, rgb(255 87 34 / 0.13), transparent 70%),
+    radial-gradient(60% 50% at 15% 100%, rgb(255 235 59 / 0.28), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #faf8f5 100%);
+}
+
+.fade-bottom {
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+
+/* Téléphones du hero d'accueil : un peu plus grands sur les grands écrans. La
+   scène reste toujours plus courte qu'eux, leur partie basse est hors champ. */
+.hero-stage {
+  --hero-scale: 1;
+  max-height: calc(var(--hero-scale) * 32rem);
+}
+.hero-phones {
+  transform-origin: top center;
+  scale: var(--hero-scale);
+}
+@media (min-width: 1024px) {
+  .hero-stage {
+    --hero-scale: 1.05;
+  }
+}
+@media (min-width: 1280px) {
+  .hero-stage {
+    --hero-scale: 1.12;
+  }
+}
+@media (min-width: 1700px) {
+  .hero-stage {
+    --hero-scale: 1.2;
+  }
+}
+@media (min-height: 1200px) {
+  .hero-stage {
+    --hero-scale: 1.45;
+  }
+}
+
+/* ───── Mouvement ───── */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4) rotate(-20deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 0.08s;
+  }
+  .rise-3 {
+    animation-delay: 0.16s;
+  }
+  .fade-in {
+    animation: fade 0.2s ease both;
+  }
+  .menu-in {
+    animation: rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .drawer-in {
+    animation: slide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .pop {
+    animation: pop 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Apparition au défilement, sans JavaScript. Les navigateurs qui ne
+     gèrent pas `animation-timeline` affichent simplement le contenu. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ───── Accordéons ───── */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > summary ~ * {
+    animation: rise 0.3s ease both;
+  }
+}
+
+/* ───── Tableaux de la console ───── */
+.console table {
+  font-variant-numeric: tabular-nums;
+}
+.console tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+/* Sur téléphone, chaque ligne devient une fiche : plus de colonnes coupées. */
+@media (max-width: 639px) {
+  .console .table-stack,
+  .console .table-stack tbody,
+  .console .table-stack tr,
+  .console .table-stack td {
+    display: block;
+    width: 100%;
+  }
+  .console .table-stack thead {
+    display: none;
+  }
+  .console .table-stack tr {
+    padding-block: 0.75rem;
+  }
+  .console .table-stack td {
+    padding-block: 0.3rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .console .table-stack td[data-label] {
+    position: relative;
+    padding-left: 9.25rem;
+    min-height: 1.9rem;
+  }
+  .console .table-stack td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 1.25rem;
+    top: 0.4rem;
+    width: 7.25rem;
+    font-size: 0.75rem;
+    color: var(--color-text-dim);
+  }
+}
+
+/* ───── Prose des pages légales ───── */
+.prose-legal {
+  overflow-wrap: break-word;
+}
 .prose-legal h2 {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--color-text);
-  margin-top: 2.5rem;
+  margin-top: 3rem;
   margin-bottom: 1rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 7rem;
+}
+.prose-legal > h2:first-child {
+  margin-top: 0;
 }
 .prose-legal h3 {
   font-size: 1.125rem;
@@ -55,59 +325,73 @@ body {
 }
 .prose-legal p {
   color: var(--color-text-muted);
-  line-height: 1.7;
+  line-height: 1.75;
   margin-bottom: 1rem;
 }
 .prose-legal ul,
 .prose-legal ol {
   color: var(--color-text-muted);
-  padding-left: 1.5rem;
+  padding-left: 1.25rem;
   margin-bottom: 1rem;
-  line-height: 1.7;
+  line-height: 1.75;
+}
+.prose-legal ul {
+  list-style: disc;
+}
+.prose-legal ol {
+  list-style: decimal;
 }
 .prose-legal li {
   margin-bottom: 0.5rem;
+}
+.prose-legal li::marker {
+  color: var(--color-primary);
 }
 .prose-legal strong {
   color: var(--color-text);
   font-weight: 600;
 }
 .prose-legal a {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .prose-legal a:hover {
-  color: var(--color-primary-dark);
+  text-decoration-thickness: 2px;
 }
 .prose-legal table {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.875rem;
 }
 .prose-legal th,
 .prose-legal td {
-  border: 1px solid var(--color-border);
-  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.75rem 0.875rem;
   text-align: left;
+  vertical-align: top;
 }
 .prose-legal th {
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-elevated);
   font-weight: 600;
   color: var(--color-text);
 }
 
-/* Scrollbar (subtle, dark) */
+/* Barre de défilement discrète */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: #d3cfc6;
   border-radius: 6px;
+  border: 2px solid var(--color-bg);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-dim);

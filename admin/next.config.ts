@@ -14,6 +14,9 @@ const NOINDEX = {
 };
 
 const nextConfig: NextConfig = {
+  // Plusieurs layouts racines (une langue du document chacun) : la page 404
+  // des adresses inconnues est définie dans app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       // Hôtes techniques : ils servent le même projet que www.trimya.app

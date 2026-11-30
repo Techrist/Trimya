@@ -25,7 +25,7 @@ const ICONS: Record<SalonPlanId, typeof Crown> = {
 
 const STYLES: Record<SalonPlanId, string> = {
   free: "bg-surface-elevated text-text-muted border-border",
-  standard: "bg-primary/10 text-primary border-primary/30",
+  standard: "bg-primary/10 text-primary-ink border-primary/30",
   pro: "bg-accent/10 text-accent border-accent/30",
 };
 

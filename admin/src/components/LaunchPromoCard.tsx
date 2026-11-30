@@ -81,7 +81,7 @@ export function LaunchPromoCard() {
   return (
     <Card>
       <div className="flex items-start gap-3">
-        <BadgePercent className="mt-1 h-5 w-5 text-primary" />
+        <BadgePercent className="mt-1 h-5 w-5 text-primary-ink" />
         <div className="flex-1">
           <CardTitle>Offre de lancement</CardTitle>
           <CardDescription>
@@ -107,7 +107,7 @@ export function LaunchPromoCard() {
           ) : running ? (
             <div className="mt-4 space-y-3">
               <p className="text-sm">
-                <span className="font-bold text-primary">-{promo!.percent} % actif</span>{" "}
+                <span className="font-bold text-primary-ink">-{promo!.percent} % actif</span>{" "}
                 jusqu&apos;au {formatDate(promo!.endsAt)} ({daysLeft} jour
                 {daysLeft > 1 ? "s" : ""} restant{daysLeft > 1 ? "s" : ""}).{" "}
                 {promo!.includeYearly

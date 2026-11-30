@@ -30,6 +30,7 @@ import {
 } from "@/lib/plans";
 import { formatDate } from "@/lib/format";
 import type { Salon } from "@/lib/types";
+import { confirmDialog } from "@/lib/dialog";
 import { cn } from "@/lib/cn";
 
 interface SalonPrivateData {
@@ -115,20 +116,20 @@ export function SalonPlanSection({ salon }: SalonPlanSectionProps) {
                 effective === "pro"
                   ? "bg-accent/15 text-accent"
                   : effective === "standard"
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary/15 text-primary-ink"
                     : "bg-surface-elevated text-text-muted",
               )}
             >
               <Icon className="h-6 w-6" strokeWidth={2.2} />
             </div>
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <div className="text-xs font-semibold text-text-muted">
                 Plan effectif
               </div>
               <div className="flex items-center gap-2 text-xl font-bold text-text">
                 {PLANS[effective].label}
                 {onTrial ? (
-                  <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+                  <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">
                     Essai
                   </span>
                 ) : null}
@@ -194,14 +195,14 @@ export function SalonPlanSection({ salon }: SalonPlanSectionProps) {
                   <PIcon
                     className={cn(
                       "h-5 w-5",
-                      selected ? "text-primary" : "text-text-muted",
+                      selected ? "text-primary-ink" : "text-text-muted",
                     )}
                     strokeWidth={2.2}
                   />
                   <span className="text-sm font-bold">{def.label}</span>
                 </div>
                 <div className="text-xs text-text-muted">{def.tagline}</div>
-                <div className="text-sm font-semibold text-primary">
+                <div className="text-sm font-semibold text-primary-ink">
                   {formatPlanPrice(def)}
                 </div>
               </button>
@@ -211,7 +212,7 @@ export function SalonPlanSection({ salon }: SalonPlanSectionProps) {
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-muted">
+            <label className="mb-1.5 block text-xs font-semibold text-text-muted">
               Durée
             </label>
             <select
@@ -262,7 +263,7 @@ export function SalonPlanSection({ salon }: SalonPlanSectionProps) {
         </CardDescription>
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-muted">
+            <label className="mb-1.5 block text-xs font-semibold text-text-muted">
               Prolonger de
             </label>
             <select
@@ -295,9 +296,9 @@ export function SalonPlanSection({ salon }: SalonPlanSectionProps) {
             variant="danger"
             disabled={!salon.plan || salon.plan === "free"}
             loading={busy?.startsWith('{"action":"downgrade"')}
-            onClick={() => {
+            onClick={async () => {
               if (
-                window.confirm(
+                await confirmDialog(
                   `Repasser ${salon.name} en plan Free maintenant ? Les modules payants seront désactivés immédiatement.`,
                 )
               ) {
@@ -321,7 +322,7 @@ export function SalonPlanSection({ salon }: SalonPlanSectionProps) {
         </CardDescription>
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-muted">
+            <label className="mb-1.5 block text-xs font-semibold text-text-muted">
               Durée (jours)
             </label>
             <Input

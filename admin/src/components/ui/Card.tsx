@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-surface p-5",
+        "min-w-0 rounded-3xl border border-border bg-surface p-5 shadow-soft sm:p-6",
         className,
       )}
       {...rest}
@@ -22,7 +22,7 @@ export function CardTitle({
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-lg font-bold text-text", className)}
+      className={cn("font-display text-lg font-bold tracking-tight text-text", className)}
       {...rest}
     />
   );

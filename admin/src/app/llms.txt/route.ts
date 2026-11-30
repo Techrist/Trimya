@@ -44,6 +44,10 @@ ${plans}
 - [Questions fréquentes](${SITE}/faq) : réponses détaillées.
 - [Contact](${SITE}/contact) : demande de démo ou d'activation.
 
+## Version anglaise
+
+- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact)
+
 ## Légal
 
 - [Politique de confidentialité](${SITE}/privacy)

@@ -9,6 +9,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import { AXIS, GRID_STROKE, TOOLTIP } from "./chart-theme";
 
 interface BarChartSimpleProps {
   // Recharts is loosely typed internally; we accept any record-shaped row.
@@ -16,6 +17,8 @@ interface BarChartSimpleProps {
   data: readonly any[];
   xKey: string;
   yKey: string;
+  /** Nom de la série dans l'infobulle. */
+  name?: string;
   color?: string;
   height?: number;
 }
@@ -24,40 +27,28 @@ export function BarChartSimple({
   data,
   xKey,
   yKey,
-  color = "#FFEB3B",
+  name,
+  color = "#FFB01F",
   height = 220,
 }: BarChartSimpleProps) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid stroke="#2A2A2A" vertical={false} />
+        <CartesianGrid stroke={GRID_STROKE} vertical={false} />
         <XAxis
           dataKey={xKey}
-          stroke="#A1A1AA"
-          fontSize={11}
-          tickLine={false}
-          axisLine={false}
+          {...AXIS}
         />
         <YAxis
-          stroke="#A1A1AA"
-          fontSize={11}
-          tickLine={false}
-          axisLine={false}
+          {...AXIS}
           width={32}
           allowDecimals={false}
         />
         <Tooltip
-          contentStyle={{
-            background: "#141414",
-            border: "1px solid #2A2A2A",
-            borderRadius: 8,
-            color: "#fff",
-            fontSize: 12,
-          }}
+          {...TOOLTIP}
           cursor={{ fill: "rgba(255, 87, 34, 0.08)" }}
-          labelStyle={{ color: "#A1A1AA" }}
         />
-        <Bar dataKey={yKey} fill={color} radius={[6, 6, 0, 0]} />
+        <Bar dataKey={yKey} name={name} fill={color} radius={[6, 6, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { Loader2 } from "lucide-react";
+import Image from "next/image";
 import { auth, db } from "@/lib/firebase-client";
 
 interface AuthGateProps {
@@ -44,8 +44,9 @@ export function AuthGate({ children }: AuthGateProps) {
 
   if (state.status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-text-muted" />
+      <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <Image src="/icon.png" alt="" width={64} height={64} priority className="h-16 w-16 motion-safe:animate-pulse" />
+        <p className="text-sm text-text-muted">Vérification de l&apos;accès…</p>
       </div>
     );
   }
