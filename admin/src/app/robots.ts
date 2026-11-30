@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Génère /robots.txt — autorise le crawling des pages publiques marketing,
- * bloque l'admin (/dashboard, /login) et les API routes.
+ * Génère /robots.txt — autorise le crawling, sauf des API routes.
+ * L'admin (/login, /dashboard) n'est volontairement pas bloqué ici : Google
+ * doit pouvoir l'explorer pour lire son en-tête « noindex » (next.config.ts).
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -10,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/dashboard/", "/login", "/api/"],
+        disallow: ["/api/"],
       },
     ],
     sitemap: "https://www.trimya.app/sitemap.xml",
