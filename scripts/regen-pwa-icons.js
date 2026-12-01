@@ -33,12 +33,75 @@ const BG = { r: 10, g: 10, b: 13, alpha: 1 }; // #0A0A0D (bg app)
 const SIZES = [192, 512];
 const MASKABLE_SIZE = 512;
 
-// Ratios indépendants par cible. Pro est poussé plus loin (T + badge PRO
-// plus visibles) tout en gardant la safe-zone maskable (80%).
-const CLIENT_T_RATIO = 0.85;
-const CLIENT_MASKABLE_T_RATIO = 0.6;
-const PRO_T_RATIO = 0.95;
-const PRO_MASKABLE_T_RATIO = 0.7;
+// Ratios indépendants par cible (plus grande dimension du motif / canvas).
+// Les versions maskable restent dans la safe-zone (cercle de 80 %).
+const CLIENT_T_RATIO = 0.92;
+const CLIENT_MASKABLE_T_RATIO = 0.66;
+const PRO_T_RATIO = 0.82;
+const PRO_MASKABLE_T_RATIO = 0.57;
+
+// Espace entre le T et le badge PRO, en proportion de la hauteur du T.
+const PRO_BADGE_GAP = 0.15;
+
+/**
+ * La source Pro laisse un grand vide entre le T et le badge PRO. On découpe
+ * les deux éléments (bandes de lignes non transparentes) et on les rapproche.
+ */
+async function buildProMark(sourcePath) {
+  const { data, info } = await sharp(sourcePath)
+    .ensureAlpha()
+    .extractChannel('alpha')
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const bands = [];
+  let start = null;
+  for (let y = 0; y <= info.height; y++) {
+    const filled =
+      y < info.height &&
+      data.subarray(y * info.width, (y + 1) * info.width).some((a) => a > 10);
+    if (filled && start === null) start = y;
+    if (!filled && start !== null) {
+      bands.push({ top: start, height: y - start });
+      start = null;
+    }
+  }
+  if (bands.length !== 2) {
+    throw new Error(`Pro source: 2 éléments attendus, ${bands.length} trouvés`);
+  }
+
+  const [t, badge] = await Promise.all(
+    bands.map(async ({ top, height }) => {
+      const band = await sharp(sourcePath)
+        .extract({ left: 0, top, width: info.width, height })
+        .png()
+        .toBuffer();
+      return sharp(band)
+        .trim({ threshold: 10 })
+        .png()
+        .toBuffer({ resolveWithObject: true });
+    }),
+  );
+  const gap = Math.round(t.info.height * PRO_BADGE_GAP);
+  const width = Math.max(t.info.width, badge.info.width);
+  return sharp({
+    create: {
+      width,
+      height: t.info.height + gap + badge.info.height,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite([
+      { input: t.data, left: Math.round((width - t.info.width) / 2), top: 0 },
+      {
+        input: badge.data,
+        left: Math.round((width - badge.info.width) / 2),
+        top: t.info.height + gap,
+      },
+    ])
+    .png()
+    .toBuffer();
+}
 
 /**
  * Génère une icône carrée : trim l'alpha du source, scale le T à `tRatio`
@@ -101,16 +164,17 @@ async function buildIcon(sourcePath, outPath, size, tRatio) {
   console.log('\nRegenerating PRO icons from assets/logo-mark-pro.png …');
   const proOut = path.join(root, 'public', 'icons-pro');
   fs.mkdirSync(proOut, { recursive: true });
+  const proMark = await buildProMark(proSource);
   for (const size of SIZES) {
     await buildIcon(
-      proSource,
+      proMark,
       path.join(proOut, `icon-${size}.png`),
       size,
       PRO_T_RATIO,
     );
   }
   await buildIcon(
-    proSource,
+    proMark,
     path.join(proOut, 'icon-maskable.png'),
     MASKABLE_SIZE,
     PRO_MASKABLE_T_RATIO,
