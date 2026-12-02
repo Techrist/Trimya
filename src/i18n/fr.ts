@@ -200,7 +200,7 @@ export const fr = {
   'client.dashboard.viewSalons': 'Mes salons et mes points',
   'salon.location.banner': "Place ton salon sur la carte : enregistre ton adresse dans Profil.",
   'salon.contact.title': 'E-mail de contact',
-  'salon.contact.hint': 'Pour les rappels de configuration et de facturation. Jamais visible des clients.',
+  'salon.contact.hint': "Facultatif. Sans cela, on utilise l'e-mail de ton compte Trimya Pro. Jamais visible des clients.",
   'salon.contact.saved': 'E-mail enregistré.',
   'salon.contact.invalid': 'Cette adresse e-mail est invalide.',
   'salon.location.title': 'Position du salon',

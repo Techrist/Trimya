@@ -146,7 +146,7 @@ export const en: Record<keyof typeof fr, string> = {
   'client.dashboard.viewSalons': 'My salons and points',
   'salon.location.banner': 'Put your salon on the map: save your address in Profile.',
   'salon.contact.title': 'Contact email',
-  'salon.contact.hint': 'For setup and billing reminders. Never visible to clients.',
+  'salon.contact.hint': 'Optional. Without it, we use your Trimya Pro account email. Never visible to clients.',
   'salon.contact.saved': 'Email saved.',
   'salon.contact.invalid': 'This email address is invalid.',
   'salon.location.title': 'Salon location',

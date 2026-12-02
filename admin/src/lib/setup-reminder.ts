@@ -13,7 +13,7 @@ import { sendToTokenSafe } from "./notify";
  * pendant qu'il est désactivé.
  *
  * Canaux : notification sur la tablette du salon (si elle est enregistrée)
- * et e-mail (propriétaire du compte, sinon e-mail de contact du salon).
+ * et e-mail (e-mail de contact du salon s'il l'a renseigné, sinon e-mail de son compte Trimya Pro).
  */
 export const MAX_REMINDERS = 14;
 const DAY = 24 * 60 * 60 * 1000;
@@ -71,7 +71,19 @@ export async function runSetupReminders(now = Date.now()): Promise<{ sent: numbe
         delivered = delivered || out.ok;
       }
 
+      // Adresse : celle choisie par le salon (facultative), sinon l'e-mail du
+      // compte Trimya Pro (celui qui a reçu la validation), sinon celle du
+      // propriétaire de la chaîne.
       let email = String(priv.contactEmail ?? "");
+      if (!email) {
+        const acc = await adminDb
+          .collection("accounts")
+          .where("salonId", "==", doc.id)
+          .limit(1)
+          .get();
+        const e = acc.docs[0]?.data()?.email;
+        if (typeof e === "string") email = e;
+      }
       if (!email && typeof s.ownerId === "string" && s.ownerId) {
         const owner = await adminDb.collection("owners").doc(s.ownerId).get();
         const e = owner.data()?.email;
