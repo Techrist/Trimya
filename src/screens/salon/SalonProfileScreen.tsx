@@ -24,6 +24,7 @@ import {
   TrendingUp,
   Camera,
   ImagePlus,
+  Tag,
 } from 'lucide-react-native';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
@@ -209,6 +210,15 @@ export function SalonProfileScreen() {
 
       {salonId ? <SalonLocationEditor salonId={salonId} salon={salon} /> : null}
       {salonId ? <SalonContactEmailEditor salonId={salonId} /> : null}
+
+      <Pressable
+        onPress={() => nav.navigate('Offers' as never)}
+        style={styles.linkRow}
+      >
+        <Tag color={colors.primary} size={20} strokeWidth={2} />
+        <Text style={styles.linkText}>{t('salon.profile.offers')}</Text>
+        <ChevronRight color={colors.textMuted} size={18} strokeWidth={2} />
+      </Pressable>
 
       <Text style={styles.sectionTitle}>{t('plan.profile.title')}</Text>
       <SalonPlanCard salonId={salonId} />

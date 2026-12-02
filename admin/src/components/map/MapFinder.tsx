@@ -14,6 +14,7 @@ interface Salon {
   rating: number | null;
   ratingCount: number;
   sponsored: boolean;
+  offers: string[];
 }
 interface Place {
   label: string;
@@ -40,6 +41,7 @@ const T = {
     reviews: (n: number) => `${n} avis`,
     route: "Itinéraire",
     choose: "Choisir ce salon",
+    offer: "Offre",
     waze: "Waze",
     km: "km",
     privacy: "Ta position sert uniquement à chercher les salons proches : elle n'est jamais enregistrée.",
@@ -62,6 +64,7 @@ const T = {
     reviews: (n: number) => `${n} review${n > 1 ? "s" : ""}`,
     route: "Directions",
     choose: "Choose this salon",
+    offer: "Offer",
     waze: "Waze",
     km: "km",
     privacy: "Your position is only used to find nearby salons: it is never stored.",
@@ -207,6 +210,11 @@ export function MapFinder({ locale }: { locale: "fr" | "en" }) {
                     ) : (
                       <span className="text-text-dim">{t.noRating}</span>
                     )}
+                    {s.offers.map((o) => (
+                      <span key={o} className="rounded-full bg-primary-wash px-2 py-0.5 text-xs font-semibold text-primary-ink">
+                        {t.offer} · {o}
+                      </span>
+                    ))}
                     {s.sponsored ? (
                       <span className="rounded-full bg-sun px-2 py-0.5 text-xs font-semibold text-ink">{t.sponsored}</span>
                     ) : null}

@@ -207,7 +207,7 @@ service cloud.firestore {
                'plan', 'planExpiresAt', 'planActivatedAt', 'trialEndsAt',
                'disabledAt', 'activationCode',
                'ratingCount', 'ratingSum',
-               'location', 'publicListing', 'sponsoredUntil',
+               'location', 'publicListing', 'sponsoredUntil', 'activeOffers',
              ])
         )
         || (
@@ -219,7 +219,7 @@ service cloud.firestore {
                'plan', 'planExpiresAt', 'planActivatedAt', 'trialEndsAt',
                'disabledAt', 'activationCode',
                'ratingCount', 'ratingSum',
-               'location', 'publicListing', 'sponsoredUntil',
+               'location', 'publicListing', 'sponsoredUntil', 'activeOffers',
              ])
           // S8 — rewardThreshold doit rester dans [1, 20]. Sans ça un
           // kiosque pouvait poser 0 et casser toute la progression fidélité.
@@ -247,6 +247,14 @@ service cloud.firestore {
         allow read: if isAdmin() || isSalonKiosk(salonId) || isOwner(salonId);
         allow write: if false;
       }
+
+      // Offres spéciales : créées et modifiées par le serveur (/api/offers).
+      // Le salon les lit pour sa liste ; les clients lisent le résumé
+      // `activeOffers` copié sur la fiche du salon.
+      match /offers/{offerId} {
+        allow read: if isAdmin() || isSalonKiosk(salonId) || isOwner(salonId);
+        allow write: if false;
+      }
     }
 
     // ───────── Customers ─────────
@@ -257,6 +265,13 @@ service cloud.firestore {
     //  - un kiosque autorisé du salon-cible quand il y a une migration en cours
     //  - l'admin
     match /customers/{customerId} {
+      // Préférences d'offres (consentement e-mail) : écrites par le serveur,
+      // lisibles par le client lui-même.
+      match /private/{document=**} {
+        allow read: if isCustomer(customerId) || isAdmin();
+        allow write: if false;
+      }
+
       allow get: if isCustomer(customerId)
         || isAdmin()
         || isSalonKiosk(resource.data.salonId)

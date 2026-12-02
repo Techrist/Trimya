@@ -117,6 +117,15 @@ export function humanizeError(err: unknown, t: TFunction): string {
   if (raw.includes('review_too_late')) {
     return t('error.trimya.reviewTooLate');
   }
+  if (raw.includes('too_many_offers')) {
+    return t('error.trimya.tooManyOffers');
+  }
+  if (raw.includes('offer_closed')) {
+    return t('error.trimya.offerClosed');
+  }
+  if (raw.includes('invalid_period') || raw.includes('invalid_value') || raw.includes('invalid_weekdays') || raw.includes('invalid_title')) {
+    return t('error.trimya.invalidOffer');
+  }
   if (raw.includes('rate_limited') || raw.includes('quota')) {
     return t('error.trimya.rateLimited');
   }

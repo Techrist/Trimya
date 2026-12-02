@@ -21,6 +21,8 @@ interface BrevoSendParams {
   textContent?: string;
   // Entêtes optionnelles — utile pour tracking / groupage
   tags?: string[];
+  /** En-têtes SMTP (ex. List-Unsubscribe pour les e-mails promotionnels). */
+  headers?: Record<string, string>;
 }
 
 export interface BrevoSendResult {
@@ -56,6 +58,7 @@ export async function sendBrevoEmail(
     htmlContent: params.htmlContent,
     textContent: params.textContent,
     tags: params.tags,
+    ...(params.headers ? { headers: params.headers } : {}),
   };
 
   try {

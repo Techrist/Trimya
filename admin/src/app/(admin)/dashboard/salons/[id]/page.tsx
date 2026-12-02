@@ -210,7 +210,7 @@ export default function SalonDetailPage({
   }, [id]);
 
   async function runAction(
-    action: "regenerate-code" | "disable" | "enable" | "reset-kiosks" | "sponsor" | "unsponsor",
+    action: "regenerate-code" | "disable" | "enable" | "reset-kiosks" | "sponsor" | "unsponsor" | "clear-offers",
     confirmMessage?: string,
     extra?: Record<string, unknown>,
   ) {
@@ -276,6 +276,7 @@ export default function SalonDetailPage({
 
   const disabled = !!salon.disabledAt;
   const sponsored = typeof salon.sponsoredUntil === "number" && salon.sponsoredUntil > Date.now();
+  const offerCount = (salon.activeOffers ?? []).filter((o) => o.endsAt > Date.now()).length;
   const activated = salon.activatedAt > 0;
   const kioskCount = salon.kioskUserIds?.length ?? 0;
 
@@ -740,6 +741,27 @@ export default function SalonDetailPage({
             </Button>
           ) : null}
         </div>
+      </Card>
+
+      <Card>
+        <CardTitle>Offres spéciales</CardTitle>
+        <CardDescription>
+          {offerCount > 0
+            ? `${offerCount} offre${offerCount > 1 ? "s" : ""} active${offerCount > 1 ? "s" : ""} visible${offerCount > 1 ? "s" : ""} par les clients de ce salon. Tu peux les retirer en cas d'abus.`
+            : "Aucune offre active pour le moment."}
+        </CardDescription>
+        {offerCount > 0 ? (
+          <div className="mt-4">
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => runAction("clear-offers", "Retirer toutes les offres actives de ce salon ?")}
+              loading={busy === "clear-offers"}
+            >
+              Retirer les offres
+            </Button>
+          </div>
+        ) : null}
       </Card>
 
       <Card

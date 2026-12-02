@@ -68,6 +68,10 @@ export async function GET(req: NextRequest) {
           rating: count > 0 ? Math.round((sum / count) * 10) / 10 : null,
           ratingCount: count,
           score: Math.round(bayesScore(sum, count) * 100) / 100,
+          offers: (Array.isArray(s.activeOffers) ? s.activeOffers : [])
+            .filter((o: { endsAt?: number; startsAt?: number }) => Number(o.endsAt) > now && Number(o.startsAt) <= now)
+            .slice(0, 2)
+            .map((o: { title?: string }) => String(o.title ?? "")),
           sponsored: typeof s.sponsoredUntil === "number" && s.sponsoredUntil > now,
         });
       }

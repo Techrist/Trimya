@@ -44,6 +44,7 @@ import { SalonHomeRequestsScreen } from '@/screens/salon/SalonHomeRequestsScreen
 import { SalonHomeRequestActionScreen } from '@/screens/salon/SalonHomeRequestActionScreen';
 import { SalonProfileScreen } from '@/screens/salon/SalonProfileScreen';
 import { SalonStatsScreen } from '@/screens/salon/SalonStatsScreen';
+import { SalonOffersScreen } from '@/screens/salon/SalonOffersScreen';
 import { SalonBarbersScreen } from '@/screens/salon/SalonBarbersScreen';
 import { SalonBarberFormScreen } from '@/screens/salon/SalonBarberFormScreen';
 import { SalonBarberStatsScreen } from '@/screens/salon/SalonBarberStatsScreen';
@@ -150,6 +151,7 @@ function ProfileStackNavigator() {
       <ProfileStack.Screen name="Profile" component={SalonProfileScreen} />
       <ProfileStack.Screen name="FullStats" component={SalonStatsScreen} />
       <ProfileStack.Screen name="Barbers" component={SalonBarbersScreen} />
+      <ProfileStack.Screen name="Offers" component={SalonOffersScreen} />
       <ProfileStack.Screen name="BarberForm" component={SalonBarberFormScreen} />
       <ProfileStack.Screen name="BarberStats" component={SalonBarberStatsScreen} />
     </ProfileStack.Navigator>

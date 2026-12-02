@@ -102,6 +102,7 @@ export type ProfileStackParamList = {
   Profile: undefined;
   FullStats: undefined;
   Barbers: undefined;
+  Offers: undefined;
   BarberForm: { barberId?: string };
   BarberStats: undefined;
 };

@@ -23,6 +23,7 @@ import { Card } from '@/components/Card';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { MarketingPreferences } from '@/components/MarketingPreferences';
 import { LegalLinks } from '@/components/LegalLinks';
 import { humanizeError } from '@/lib/humanizeError';
 import { confirmDestructive } from '@/lib/confirm';
@@ -536,6 +537,8 @@ export function ClientProfileScreen() {
           />
         </View>
       </Card>
+
+      <MarketingPreferences customerId={customer.id} />
 
       <Text style={styles.sectionTitle}>{t('client.profile.language')}</Text>
       <LanguagePicker />

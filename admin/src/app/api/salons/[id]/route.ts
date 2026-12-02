@@ -12,6 +12,7 @@ const PatchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reset-kiosks") }),
   z.object({ action: z.literal("sponsor"), days: z.number().int().min(1).max(365) }),
   z.object({ action: z.literal("unsponsor") }),
+  z.object({ action: z.literal("clear-offers") }),
 ]);
 
 export async function PATCH(
@@ -76,6 +77,15 @@ export async function PATCH(
       const until = current + parsed.data.days * 24 * 60 * 60 * 1000;
       await salonRef.update({ sponsoredUntil: until });
       return NextResponse.json({ ok: true, sponsoredUntil: until });
+    }
+    case "clear-offers": {
+      // Modération : retire toutes les offres publiées du salon.
+      const live = await salonRef.collection("offers").where("status", "==", "published").get();
+      const batch = adminDb.batch();
+      for (const d of live.docs) batch.update(d.ref, { status: "removed", updatedAt: Date.now() });
+      batch.update(salonRef, { activeOffers: [] });
+      await batch.commit();
+      return NextResponse.json({ ok: true, removed: live.size });
     }
     case "unsponsor": {
       await salonRef.update({ sponsoredUntil: 0 });

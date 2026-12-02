@@ -88,6 +88,8 @@ export interface Salon {
   };
   /** Le salon apparaît sur la carte publique (défaut : oui une fois placé). */
   publicListing?: boolean;
+  /** Offres publiées et en cours (copie des offres du salon). */
+  activeOffers?: OfferSummary[];
 }
 
 /** Format d'une heure : "HH:MM" (24h). */
@@ -599,4 +601,30 @@ export interface LoyaltyCard {
   /** Spécifiques à CE salon (jamais visibles des autres salons). */
   vip?: boolean;
   notes?: string;
+}
+
+// ── Offres spéciales des salons ──────────────────────────────────────
+export type OfferType = 'percent' | 'amount' | 'fixed';
+export type OfferStatus = 'draft' | 'published' | 'ended' | 'removed';
+
+/** Résumé d'offre copié sur la fiche du salon (lu par ses clients). */
+export interface OfferSummary {
+  id: string;
+  title: string;
+  description: string;
+  type: OfferType;
+  value: number;
+  /** 0 = dimanche … 6 = samedi ; vide = tous les jours. */
+  weekdays: number[];
+  startsAt: number;
+  endsAt: number;
+}
+
+/** Offre telle que le salon la gère (`salons/{id}/offers/{offerId}`). */
+export interface SalonOffer extends OfferSummary {
+  status: OfferStatus;
+  createdAt: number;
+  updatedAt: number;
+  publishedAt?: number;
+  notifiedAt?: number;
 }

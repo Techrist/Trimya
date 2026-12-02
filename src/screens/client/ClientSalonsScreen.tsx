@@ -8,6 +8,7 @@ import { Card } from '@/components/Card';
 import { storage } from '@/services/storage';
 import { subscribeCustomerCards } from '@/services/loyaltyCards';
 import { useSalonPlan } from '@/hooks/useSalonPlan';
+import { discountLabel, formatDate, liveOffers, weekdaysText } from '@/lib/offers';
 import { useT, getCurrentLocale, localeToBcp47 } from '@/i18n';
 import { colors, spacing, typography, radius } from '@/theme';
 import { LoyaltyCard } from '@/types';
@@ -122,7 +123,8 @@ function SalonCardRow({
   onBook: () => void;
 }) {
   // La réservation en ligne dépend du plan du salon (Pro).
-  const { limits } = useSalonPlan(card.salonId);
+  const { limits, salon } = useSalonPlan(card.salonId);
+  const offers = liveOffers(salon?.activeOffers);
   const threshold = card.threshold > 0 ? card.threshold : 4;
   const ready = card.currentCount >= threshold;
   const shown = Math.min(card.currentCount, threshold);
@@ -170,6 +172,19 @@ function SalonCardRow({
           {t('client.salons.remaining', { count: threshold - shown })}
         </Text>
       )}
+
+      {offers.map((o) => (
+        <View key={o.id} style={styles.offer}>
+          <Text style={styles.offerTitle}>
+            {discountLabel(o.type, o.value, salon?.currency)} · {o.title}
+          </Text>
+          <Text style={styles.meta}>
+            {weekdaysText(o.weekdays, t('offers.allDays'))} ·{' '}
+            {t('client.salons.offerUntil', { date: formatDate(o.endsAt) })}
+          </Text>
+          {o.description ? <Text style={styles.meta}>{o.description}</Text> : null}
+        </View>
+      ))}
 
       {limits.reservations ? (
         <Pressable onPress={onBook} style={styles.bookBtn} accessibilityRole="button">
@@ -243,6 +258,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.border,
   },
+  offer: {
+    marginTop: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceElevated,
+  },
+  offerTitle: { ...typography.caption, color: colors.accent, fontWeight: '700' },
   bookBtn: {
     flexDirection: 'row',
     alignItems: 'center',
