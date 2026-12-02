@@ -207,6 +207,7 @@ service cloud.firestore {
                'plan', 'planExpiresAt', 'planActivatedAt', 'trialEndsAt',
                'disabledAt', 'activationCode',
                'ratingCount', 'ratingSum',
+               'location', 'publicListing', 'sponsoredUntil',
              ])
         )
         || (
@@ -218,6 +219,7 @@ service cloud.firestore {
                'plan', 'planExpiresAt', 'planActivatedAt', 'trialEndsAt',
                'disabledAt', 'activationCode',
                'ratingCount', 'ratingSum',
+               'location', 'publicListing', 'sponsoredUntil',
              ])
           // S8 — rewardThreshold doit rester dans [1, 20]. Sans ça un
           // kiosque pouvait poser 0 et casser toute la progression fidélité.

@@ -14,11 +14,11 @@ import { path, translatedPath, type Locale } from "@/i18n/routes";
  * Sur mobile, un panneau plein écran (fermeture par Échap ou au clic).
  */
 
-const NAV_KEYS = ["clients", "salons", "chains", "pricing", "contact"] as const;
+const NAV_KEYS = ["clients", "salons", "map", "chains", "pricing", "contact"] as const;
 
 const COPY = {
   fr: {
-    nav: { clients: "Pour les clients", salons: "Pour les salons", chains: "Chaînes", pricing: "Tarifs", contact: "Contact" },
+    nav: { clients: "Pour les clients", salons: "Pour les salons", map: "Trouver un salon", chains: "Chaînes", pricing: "Tarifs", contact: "Contact" },
     openApp: "Ouvrir l'app",
     start: "Démarrer",
     openMenu: "Ouvrir le menu",
@@ -30,7 +30,7 @@ const COPY = {
     switchLabel: "English version",
   },
   en: {
-    nav: { clients: "For clients", salons: "For salons", chains: "Chains", pricing: "Pricing", contact: "Contact" },
+    nav: { clients: "For clients", salons: "For salons", map: "Find a salon", chains: "Chains", pricing: "Pricing", contact: "Contact" },
     openApp: "Open the app",
     start: "Get started",
     openMenu: "Open menu",

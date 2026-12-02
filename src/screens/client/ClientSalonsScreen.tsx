@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, Linking } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ChevronLeft, Gift, Store } from 'lucide-react-native';
+import { ChevronLeft, Gift, MapPin, Store } from 'lucide-react-native';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { storage } from '@/services/storage';
@@ -59,6 +59,24 @@ export function ClientSalonsScreen() {
       <View style={styles.subtitleWrap}>
         <Text style={styles.subtitle}>{t('client.salons.subtitle')}</Text>
       </View>
+
+      <Pressable
+        onPress={() =>
+          Linking.openURL(
+            getCurrentLocale() === 'en'
+              ? 'https://www.trimya.app/en/map'
+              : 'https://www.trimya.app/carte',
+          )
+        }
+        style={styles.nearby}
+        accessibilityRole="link"
+      >
+        <MapPin color={colors.black} size={20} strokeWidth={2.2} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.nearbyTitle}>{t('client.salons.nearby')}</Text>
+          <Text style={styles.nearbyHint}>{t('client.salons.nearbyHint')}</Text>
+        </View>
+      </Pressable>
 
       {loading ? (
         <View style={styles.empty}>
@@ -158,6 +176,18 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   subtitle: { ...typography.body, color: colors.textMuted },
+  nearby: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+  },
+  nearbyTitle: { ...typography.h3, color: colors.black },
+  nearbyHint: { ...typography.caption, color: colors.black, marginTop: 2 },
   list: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,

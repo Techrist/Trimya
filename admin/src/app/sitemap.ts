@@ -3,10 +3,11 @@ import { LOCALES, ROUTE_KEYS, path, type RouteKey } from "@/i18n/routes";
 
 const BASE = "https://www.trimya.app";
 
-const SETTINGS: Record<RouteKey, { changeFrequency: "monthly" | "yearly"; priority: number }> = {
+const SETTINGS: Record<RouteKey, { changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }> = {
   home: { changeFrequency: "monthly", priority: 1 },
   clients: { changeFrequency: "monthly", priority: 0.9 },
   salons: { changeFrequency: "monthly", priority: 0.9 },
+  map: { changeFrequency: "weekly", priority: 0.8 },
   chains: { changeFrequency: "monthly", priority: 0.8 },
   pricing: { changeFrequency: "monthly", priority: 0.9 },
   faq: { changeFrequency: "monthly", priority: 0.8 },

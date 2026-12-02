@@ -11,6 +11,7 @@ export const ROUTES = {
   home: { fr: "/", en: "/en" },
   clients: { fr: "/clients", en: "/en/clients" },
   salons: { fr: "/salons", en: "/en/salons" },
+  map: { fr: "/carte", en: "/en/map" },
   chains: { fr: "/proprietaires", en: "/en/chains" },
   pricing: { fr: "/tarifs", en: "/en/pricing" },
   faq: { fr: "/faq", en: "/en/faq" },

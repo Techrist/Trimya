@@ -75,6 +75,19 @@ export interface Salon {
    */
   ratingCount?: number;
   ratingSum?: number;
+  /** Position du salon (écrite par le serveur uniquement). */
+  location?: {
+    lat: number;
+    lng: number;
+    geohash: string;
+    address: string;
+    city?: string;
+    postalCode?: string;
+    country?: string;
+    updatedAt: number;
+  };
+  /** Le salon apparaît sur la carte publique (défaut : oui une fois placé). */
+  publicListing?: boolean;
 }
 
 /** Format d'une heure : "HH:MM" (24h). */

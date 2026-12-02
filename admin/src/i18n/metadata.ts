@@ -59,6 +59,16 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
       description: "Answers about Trimya: salon loyalty cards, pricing, free trial, activating your salon, payment and data protection.",
     },
   },
+  map: {
+    fr: {
+      title: "Trouver un salon de coiffure près de chez toi",
+      description: "Carte des salons de coiffure et barbiers Trimya, classés par avis de clients. Cherche une ville ou utilise ta position, puis lance l'itinéraire.",
+    },
+    en: {
+      title: "Find a barbershop or hair salon near you",
+      description: "Map of Trimya barbershops and hair salons, ranked by customer reviews. Search a city or use your location, then start directions.",
+    },
+  },
   contact: {
     fr: {
       title: "Contact et démo pour salons de coiffure",
