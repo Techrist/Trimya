@@ -62,6 +62,9 @@ export function MapView({
       const lib = await import("maplibre-gl");
       if (cancelled || !box.current) return;
       libRef.current = lib;
+      // Le worker est servi comme fichier statique (copie de node_modules/maplibre-gl/dist) :
+      // le groupé par Next n'est pas chargeable (il répond en HTML).
+      lib.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
       const map = new lib.Map({
         container: box.current,
         style: `https://api.maptiler.com/maps/${styleName}/style.json?key=${key}`,
