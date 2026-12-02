@@ -317,15 +317,24 @@ export async function getRecentCuts(
   return list.slice(0, max);
 }
 
+/**
+ * Coupes d'un client. Côté salon, passer `salonId` : la requête est alors
+ * limitée aux coupes faites dans CE salon (les règles de sécurité l'exigent,
+ * et un salon n'a pas à voir les coupes faites ailleurs).
+ */
 export function subscribeRecentCuts(
   customerId: string,
   cb: (cuts: Cut[]) => void,
   max = 50,
+  salonId?: string,
 ): () => void {
-  const q = query(
-    collection(db, 'cuts'),
-    where('customerId', '==', customerId),
-  );
+  const q = salonId
+    ? query(
+        collection(db, 'cuts'),
+        where('customerId', '==', customerId),
+        where('salonId', '==', salonId),
+      )
+    : query(collection(db, 'cuts'), where('customerId', '==', customerId));
   return onSnapshot(
     q,
     (snap) => {

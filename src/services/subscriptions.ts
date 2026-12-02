@@ -67,8 +67,11 @@ export async function activateSubscription(
   const newExpiresAt = periodStart + SUBSCRIPTION_DURATION_MS;
 
   // 1) Met à jour le customer
+  // `subscriptionSalonId` : l'abonnement est vendu par CE salon, il ne rend
+  // pas gratuites les coupes d'un autre salon (cartes de fidélité par salon).
   const customerPatch: Record<string, unknown> = {
     subscriptionExpiresAt: newExpiresAt,
+    subscriptionSalonId: p.customer.salonId,
   };
   if (!p.customer.subscriptionFirstActivatedAt) {
     customerPatch.subscriptionFirstActivatedAt = now;

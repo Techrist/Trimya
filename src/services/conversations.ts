@@ -12,8 +12,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { Conversation, Message, SenderRole, Customer } from '@/types';
-import { sendPush } from './push';
-import { getSalon } from './salons';
+import { notifyServer } from './notifyServer';
 
 /**
  * Conversation id = customer id (one conversation per customer with the salon).
@@ -185,42 +184,9 @@ export async function sendMessage(params: SendMessageParams): Promise<void> {
 
   const preview = trimmed.length > 100 ? trimmed.slice(0, 97) + '…' : trimmed;
 
-  // Salon → Client push
-  if (
-    senderRole === 'salon' &&
-    customer.pushToken &&
-    customer.pushEnabled !== false
-  ) {
-    try {
-      await sendPush({
-        token: customer.pushToken,
-        title: 'Nouveau message du salon',
-        body: preview,
-        data: { type: 'message', customerId: customer.id },
-      });
-    } catch {
-      /* ignore push failures */
-    }
-  }
-
-  // Client → Salon kiosk push
-  if (senderRole === 'customer') {
-    try {
-      const salon = await getSalon(customer.salonId);
-      if (salon?.kioskPushToken) {
-        await sendPush({
-          token: salon.kioskPushToken,
-          title: customer.name
-            ? `Message de ${customer.name}`
-            : 'Nouveau message client',
-          body: preview,
-          data: { type: 'message', customerId: customer.id },
-        });
-      }
-    } catch {
-      /* ignore push failures */
-    }
-  }
+  // Notification : le serveur choisit le destinataire (le salon si c'est le
+  // client qui écrit, le client si c'est le salon) et son type d'appareil.
+  await notifyServer({ kind: 'message', customerId: customer.id, preview });
 }
 
 export async function markRead(customerId: string, role: SenderRole): Promise<void> {

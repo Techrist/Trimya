@@ -24,6 +24,7 @@ import { OtpCodeVerifyScreen } from '@/screens/client/OtpCodeVerifyScreen';
 import { ClientNameScreen } from '@/screens/client/ClientNameScreen';
 import { ClientQrScreen } from '@/screens/client/ClientQrScreen';
 import { ClientHistoryScreen } from '@/screens/client/ClientHistoryScreen';
+import { ClientSalonsScreen } from '@/screens/client/ClientSalonsScreen';
 import { ClientBarbersScreen } from '@/screens/client/ClientBarbersScreen';
 import { ClientBarberDetailScreen } from '@/screens/client/ClientBarberDetailScreen';
 import { ClientHomeRequestScreen } from '@/screens/client/ClientHomeRequestScreen';
@@ -206,6 +207,7 @@ export function RootNavigator() {
           <Stack.Screen name="ClientTabs" component={ClientTabsNavigator} />
           <Stack.Screen name="ClientQr" component={ClientQrScreen} />
           <Stack.Screen name="ClientHistory" component={ClientHistoryScreen} />
+          <Stack.Screen name="ClientSalons" component={ClientSalonsScreen} />
           <Stack.Screen name="ClientBarbers" component={ClientBarbersScreen} />
           <Stack.Screen
             name="ClientBarberDetail"

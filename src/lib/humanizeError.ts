@@ -114,6 +114,9 @@ export function humanizeError(err: unknown, t: TFunction): string {
   if (raw.includes('review_edit_window_passed')) {
     return t('error.trimya.reviewEditWindowPassed');
   }
+  if (raw.includes('review_too_late')) {
+    return t('error.trimya.reviewTooLate');
+  }
   if (raw.includes('rate_limited') || raw.includes('quota')) {
     return t('error.trimya.rateLimited');
   }

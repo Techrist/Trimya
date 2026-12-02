@@ -69,6 +69,12 @@ export interface Salon {
    * Dénormalisé par l'admin pour que le kiosk puisse décider sans lire l'owner.
    */
   loyaltySharedWithOwner?: boolean;
+  /**
+   * Notes des clients (tenues par le serveur, jamais écrites par le salon) :
+   * nombre d'avis et somme des étoiles. Moyenne = ratingSum / ratingCount.
+   */
+  ratingCount?: number;
+  ratingSum?: number;
 }
 
 /** Format d'une heure : "HH:MM" (24h). */
@@ -243,6 +249,8 @@ export interface Customer {
    * compteur 4/4 figé). Si absent ou dépassé → pas d'abonnement actif.
    */
   subscriptionExpiresAt?: number;
+  /** Salon qui a vendu l'abonnement (absent = salon de rattachement). */
+  subscriptionSalonId?: string;
   /** Première activation d'abonnement de ce client (ms). Persistant. */
   subscriptionFirstActivatedAt?: number;
   // ── RGPD ─────────────────────────────────────────
@@ -551,4 +559,31 @@ export interface QueueEntry {
   cancelledAt?: number;
   /** Qui a annulé l'entrée. */
   cancelledBy?: SenderRole;
+}
+
+/**
+ * Carte de fidélité d'un client dans UN salon (`loyaltyCards/{customerId}__{salonId}`).
+ * Écrite par le serveur à chaque scan ; le client lit ses cartes, chaque
+ * salon lit celles de son salon. Les points d'un salon ne sont jamais
+ * effacés quand le client va dans un autre salon.
+ */
+export interface LoyaltyCard {
+  id: string;
+  customerId: string;
+  salonId: string;
+  salonName: string;
+  /** Seuil du salon au dernier scan (coupes payées avant la coupe offerte). */
+  threshold: number;
+  currentCount: number;
+  totalCuts: number;
+  totalRewards: number;
+  lastVisitAt: number;
+  createdAt: number;
+  /** Copie d'affichage pour la liste des clients du salon. */
+  customerName?: string;
+  customerPhone?: string;
+  customerPhoto?: string;
+  /** Spécifiques à CE salon (jamais visibles des autres salons). */
+  vip?: boolean;
+  notes?: string;
 }

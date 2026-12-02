@@ -27,6 +27,7 @@ export type RootStackParamList = {
   ClientTabs: undefined;
   ClientQr: undefined;
   ClientHistory: undefined;
+  ClientSalons: undefined;
   ClientBarbers: undefined;
   ClientBarberDetail: { barberId: string };
   ClientHomeRequest: { barberId: string; barberName: string };

@@ -15,7 +15,7 @@ import {
   ReservationStatus,
   Customer,
 } from '@/types';
-import { sendPush } from './push';
+import { notifyServer } from './notifyServer';
 
 interface CreateReservationParams {
   customer: Customer;
@@ -44,6 +44,8 @@ export async function createReservation(
     updatedBy: 'customer',
   };
   await setDoc(ref, reservation);
+  // Prévient le salon (via le serveur ; sans effet bloquant si ça échoue).
+  await notifyServer({ kind: 'reservation', reservationId: reservation.id });
   return reservation;
 }
 
@@ -139,41 +141,9 @@ export async function updateReservationStatus(
 
   await updateDoc(ref, patch);
 
-  const c = p.customer;
-  if (
-    p.by === 'salon' &&
-    c?.pushToken &&
-    c.pushEnabled !== false
-  ) {
-    let title = 'Trimya';
-    let body = '';
-    switch (p.status) {
-      case 'confirmed':
-        title = 'Rendez-vous confirmé ✅';
-        body = 'Ton coiffeur a confirmé ton créneau.';
-        break;
-      case 'refused':
-        title = 'Rendez-vous refusé';
-        body = p.refusedReason || 'Le créneau n\'est pas disponible.';
-        break;
-      case 'proposed':
-        title = 'Nouveau créneau proposé';
-        body = 'Ton coiffeur te propose un autre horaire.';
-        break;
-    }
-    if (body) {
-      try {
-        await sendPush({
-          token: c.pushToken,
-          title,
-          body,
-          data: { type: 'reservation', reservationId: p.reservation.id },
-        });
-      } catch {
-        /* ignore */
-      }
-    }
-  }
+  // Notification via le serveur : au client quand le salon répond, au salon
+  // quand le client accepte une proposition.
+  await notifyServer({ kind: 'reservation', reservationId: p.reservation.id });
 }
 
 export function formatReservationDateTime(ts: number): {

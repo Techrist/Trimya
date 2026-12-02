@@ -42,7 +42,7 @@ export function ClientHistoryScreen() {
         setCuts(list);
         setLoading(false);
         // Charge en parallèle les avis correspondants
-        const ids = list.filter((c) => c.barberId).map((c) => c.id);
+        const ids = list.map((c) => c.id);
         if (ids.length > 0) {
           const reviewMap = await getReviewsForCuts(ids);
           setReviews(reviewMap);
@@ -155,7 +155,7 @@ function HistoryItem({
   });
   const Icon = cut.wasReward ? Gift : Scissors;
 
-  const canRate = !!cut.barberId && !review;
+  const canRate = !review;
   const canEdit =
     !!review && Date.now() - review.createdAt < REVIEW_EDIT_WINDOW_MS;
 

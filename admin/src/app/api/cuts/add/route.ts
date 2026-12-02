@@ -4,6 +4,8 @@ import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import { logServerError } from "@/lib/api-errors";
 import { handleOptions, withCors } from "@/lib/cors";
+import { sendToTokenSafe } from "@/lib/notify";
+import { applyScan, cardId, resolveCardSalonId, subscriptionApplies } from "@/lib/loyalty";
 
 /**
  * POST /api/cuts/add
@@ -15,7 +17,10 @@ import { handleOptions, withCors } from "@/lib/cors";
  *  - Bearer Firebase ID token obligatoire (le kiosque est authentifié anonyme)
  *  - Le UID doit être présent dans `salons.{salonId}.kioskUserIds`
  *  - Transaction atomique : verrouille customer + crée cut
- *  - Cross-salon shared : autorisé uniquement si même owner + loyaltySharedWithOwner
+ *  - Un client peut se faire coiffer dans N'IMPORTE QUEL salon : chaque salon
+ *    tient sa propre carte de fidélité (`loyaltyCards`, voir lib/loyalty.ts).
+ *    Plus de « migration » : les points d'un salon ne sont jamais effacés.
+ *    Fidélité partagée de chaîne : la carte du salon de rattachement.
  *  - Rate-limit léger par salon (60 coupes/min) pour contenir un abus
  */
 
@@ -30,15 +35,6 @@ const Body = z.object({
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX = 60;
-
-function isSubscriptionActive(customer: {
-  subscriptionExpiresAt?: number;
-}): boolean {
-  return (
-    typeof customer.subscriptionExpiresAt === "number" &&
-    customer.subscriptionExpiresAt > Date.now()
-  );
-}
 
 export async function OPTIONS(req: NextRequest) {
   return handleOptions(req.headers.get("origin"));
@@ -142,109 +138,171 @@ export async function POST(req: NextRequest) {
       const customerSnap = await tx.get(customerRef);
       if (!customerSnap.exists) throw new Error("customer_not_found");
       const customer = customerSnap.data() as {
-        currentCount: number;
-        totalCuts: number;
-        totalRewards: number;
-        salonId: string;
-        phone: string;
+        currentCount?: number;
+        totalCuts?: number;
+        totalRewards?: number;
+        salonId?: string;
+        phone?: string;
         name?: string;
+        photo?: string;
+        vip?: boolean;
+        notes?: string;
+        pushToken?: string;
+        pushEnabled?: boolean;
         subscriptionExpiresAt?: number;
+        subscriptionSalonId?: string;
       };
 
-      // 4b) Premier scan : un client sans salon (salonId vide) est rattaché
-      //     DÉFINITIVEMENT au salon qui enregistre sa première coupe. Les
-      //     scans d'un autre salon passeront ensuite par la migration (ou
-      //     la fidélité partagée de la chaîne), comme avant.
+      // 4b) Premier scan : un client sans salon est rattaché DÉFINITIVEMENT
+      //     (comme salon « de rattachement ») au salon qui enregistre sa
+      //     première coupe. Il pourra ensuite se faire coiffer ailleurs.
       const unattached = !customer.salonId;
-      let effectiveSalonId = unattached ? salonId : customer.salonId;
-      // 4b-bis) Cross-salon shared ?
-      if (!unattached && customer.salonId !== salonId) {
-        // Autorisé uniquement si même owner + loyaltySharedWithOwner
-        const homeSalonSnap = await tx.get(
-          adminDb.collection("salons").doc(customer.salonId),
-        );
-        const homeOwner = homeSalonSnap.exists
-          ? (homeSalonSnap.data()?.ownerId as string | undefined)
-          : undefined;
-        const sharedOk =
-          !!salonData.loyaltySharedWithOwner &&
-          !!salonData.ownerId &&
-          salonData.ownerId === homeOwner;
-        if (!sharedOk) throw new Error("wrong_salon");
-        // On enregistre la coupe au salon scanneur mais on ne migre pas le
-        // customer (contrairement à la migration explicite).
-        effectiveSalonId = salonId;
-      }
+      const homeSalonId = unattached ? salonId : (customer.salonId as string);
 
-      const salonRewardThreshold =
+      // 4c) Sur quelle carte compter ? (le salon qui scanne, ou la carte de
+      //     rattachement en fidélité partagée de chaîne)
+      let homeOwnerId: string | undefined;
+      let homeSalonData: Record<string, unknown> | undefined;
+      if (!unattached && homeSalonId !== salonId) {
+        const homeSnap = await tx.get(adminDb.collection("salons").doc(homeSalonId));
+        homeSalonData = homeSnap.exists ? homeSnap.data() : undefined;
+        homeOwnerId = homeSalonData?.ownerId as string | undefined;
+      }
+      const { cardSalonId, chainShared } = resolveCardSalonId({
+        scanSalonId: salonId,
+        customerSalonId: homeSalonId,
+        scanSalonOwnerId: salonData.ownerId as string | undefined,
+        scanSalonShared: !!salonData.loyaltySharedWithOwner,
+        homeSalonOwnerId: homeOwnerId,
+      });
+      const cardSalonData = cardSalonId === salonId ? salonData : homeSalonData;
+
+      const cardRef = adminDb.collection("loyaltyCards").doc(cardId(customerId, cardSalonId));
+      const cardSnap = await tx.get(cardRef);
+      const isHomeCard = cardSalonId === homeSalonId;
+
+      // Carte existante, sinon : si c'est la carte de rattachement, on reprend
+      // les compteurs déjà portés par le client (reprise des données d'avant) ;
+      // sinon on part de zéro.
+      const prev = cardSnap.exists ? (cardSnap.data() ?? {}) : null;
+      const counters = prev
+        ? {
+            currentCount: Number(prev.currentCount ?? 0),
+            totalCuts: Number(prev.totalCuts ?? 0),
+            totalRewards: Number(prev.totalRewards ?? 0),
+          }
+        : isHomeCard && !unattached
+          ? {
+              currentCount: Number(customer.currentCount ?? 0),
+              totalCuts: Number(customer.totalCuts ?? 0),
+              totalRewards: Number(customer.totalRewards ?? 0),
+            }
+          : { currentCount: 0, totalCuts: 0, totalRewards: 0 };
+
+      const threshold =
         (salonData.effectiveRewardThreshold as number | undefined) ??
         (salonData.rewardThreshold as number | undefined) ??
         4;
 
-      const cutRef = adminDb.collection("cuts").doc();
       const now = Date.now();
-      const attach = unattached ? { salonId, attachedAt: now } : {};
+      const subscription = subscriptionApplies({
+        expiresAt: customer.subscriptionExpiresAt,
+        now,
+        subscriptionSalonId: customer.subscriptionSalonId,
+        customerSalonId: homeSalonId,
+        scanSalonId: salonId,
+        chainShared,
+      });
+      const out = applyScan({ counters, threshold, subscription });
 
-      // 4c) Abonné illimité → pas de progression fidélité
-      if (isSubscriptionActive(customer)) {
-        tx.update(customerRef, {
-          totalCuts: customer.totalCuts + 1,
-          lastVisitAt: now,
-          ...attach,
-        });
-        tx.set(cutRef, {
-          id: cutRef.id,
+      // 4d) Écritures : carte, client (si c'est sa carte de rattachement) et coupe.
+      tx.set(
+        cardRef,
+        {
+          id: cardRef.id,
           customerId,
-          salonId: effectiveSalonId,
-          createdAt: now,
-          wasReward: false,
-          isSubscription: true,
-          ...(barberId ? { barberId } : {}),
-          ...(barberName ? { barberName } : {}),
-          price: 0,
+          salonId: cardSalonId,
+          salonName: String(cardSalonData?.name ?? ""),
+          threshold,
+          currentCount: out.currentCount,
+          totalCuts: out.totalCuts,
+          totalRewards: out.totalRewards,
+          lastVisitAt: now,
+          createdAt: prev ? Number(prev.createdAt ?? now) : now,
+          // Copie des infos d'affichage : le salon liste ses clients à partir
+          // de ses cartes (il ne peut pas lire la fiche d'un client venu d'ailleurs).
+          customerName: String(customer.name ?? ""),
+          customerPhone: String(customer.phone ?? ""),
+          customerPhoto: String(customer.photo ?? ""),
+          vip: prev ? prev.vip === true : isHomeCard && customer.vip === true,
+          notes: prev ? String(prev.notes ?? "") : isHomeCard ? String(customer.notes ?? "") : "",
+        },
+        { merge: true },
+      );
+
+      if (unattached || isHomeCard) {
+        tx.update(customerRef, {
+          currentCount: out.currentCount,
+          totalCuts: out.totalCuts,
+          totalRewards: out.totalRewards,
+          lastVisitAt: now,
+          ...(unattached ? { salonId, attachedAt: now } : {}),
         });
-        return {
-          ok: true,
-          cutId: cutRef.id,
-          newCount: customer.currentCount,
-          wasReward: false,
-          rewardUnlocked: false,
-        };
+      } else {
+        tx.update(customerRef, { lastVisitAt: now });
       }
 
-      // 4d) Cas standard fidélité
-      const isReward = customer.currentCount >= salonRewardThreshold;
-      const newCount = isReward ? 0 : customer.currentCount + 1;
-      const rewardUnlocked = !isReward && newCount === salonRewardThreshold;
-
-      tx.update(customerRef, {
-        currentCount: newCount,
-        totalCuts: customer.totalCuts + 1,
-        totalRewards: customer.totalRewards + (isReward ? 1 : 0),
-        lastVisitAt: now,
-        ...attach,
-      });
+      const cutRef = adminDb.collection("cuts").doc();
       tx.set(cutRef, {
         id: cutRef.id,
         customerId,
-        salonId: effectiveSalonId,
+        salonId,
         createdAt: now,
-        wasReward: isReward,
+        wasReward: out.isReward,
+        ...(subscription ? { isSubscription: true } : {}),
         ...(barberId ? { barberId } : {}),
         ...(barberName ? { barberName } : {}),
-        price: isReward ? 0 : price ?? 0,
+        price: subscription || out.isReward ? 0 : price ?? 0,
       });
 
       return {
         ok: true,
         cutId: cutRef.id,
-        newCount,
-        wasReward: isReward,
-        rewardUnlocked,
+        newCount: out.currentCount,
+        wasReward: out.isReward,
+        rewardUnlocked: out.rewardUnlocked,
+        _notify: out.rewardUnlocked
+          ? {
+              customerToken: customer.pushEnabled === false ? undefined : customer.pushToken,
+              customerName: customer.name ?? "",
+              salonToken: (salonData.kioskPushToken as string | undefined) ?? undefined,
+              salonName: String(salonData.name ?? ""),
+              threshold,
+            }
+          : null,
       };
     });
 
-    return withCors(NextResponse.json(result), origin);
+    // 5) Seuil atteint → on prévient le client ET le salon (le client sait
+    //    que sa prochaine coupe est offerte, le salon sait quoi préparer).
+    //    Hors transaction et « au mieux » : un échec ne casse jamais le scan.
+    const { _notify: notify, ...response } = result;
+    if (notify) {
+      await Promise.all([
+        sendToTokenSafe(notify.customerToken, {
+          title: "🎉 Ta prochaine coupe est offerte !",
+          body: `Tu as atteint ${notify.threshold} coupes chez ${notify.salonName || "ton salon"}.`,
+          data: { type: "reward", salonId },
+        }),
+        sendToTokenSafe(notify.salonToken, {
+          title: "🎉 Coupe offerte débloquée",
+          body: `${notify.customerName || "Un client"} a atteint ${notify.threshold} coupes : sa prochaine coupe est offerte.`,
+          data: { type: "reward", customerId, salonId },
+        }),
+      ]);
+    }
+
+    return withCors(NextResponse.json(response), origin);
   } catch (e: unknown) {
     logServerError("cuts/add", e);
     const msg = e instanceof Error ? e.message : "";
@@ -253,7 +311,6 @@ export async function POST(req: NextRequest) {
       "salon_disabled",
       "forbidden",
       "customer_not_found",
-      "wrong_salon",
     ];
     const out = known.includes(msg) ? msg : "internal_error";
     const status =
@@ -263,9 +320,7 @@ export async function POST(req: NextRequest) {
           ? 403
           : out === "salon_not_found" || out === "customer_not_found"
             ? 404
-            : out === "wrong_salon"
-              ? 400
-              : 500;
+            : 500;
     return withCors(
       NextResponse.json({ error: out }, { status }),
       origin,

@@ -206,6 +206,7 @@ service cloud.firestore {
                'inheritedPlan', 'ownerId',
                'plan', 'planExpiresAt', 'planActivatedAt', 'trialEndsAt',
                'disabledAt', 'activationCode',
+               'ratingCount', 'ratingSum',
              ])
         )
         || (
@@ -216,6 +217,7 @@ service cloud.firestore {
                'kioskUserIds', 'activatedAt',
                'plan', 'planExpiresAt', 'planActivatedAt', 'trialEndsAt',
                'disabledAt', 'activationCode',
+               'ratingCount', 'ratingSum',
              ])
           // S8 — rewardThreshold doit rester dans [1, 20]. Sans ça un
           // kiosque pouvait poser 0 et casser toute la progression fidélité.
@@ -305,6 +307,38 @@ service cloud.firestore {
           && isSalonKiosk(resource.data.pendingMigrationTo.salonId)
         )
       );
+    }
+
+    // ───────── Cartes de fidélité par salon ─────────
+    //
+    // Une carte `{customerId}__{salonId}` par salon où le client s'est fait
+    // coiffer : compteurs, seuil, dernière visite. Créée et incrémentée par le
+    // SERVEUR uniquement (POST /api/cuts/add) ; les points d'un salon ne sont
+    // jamais effacés quand le client va dans un autre salon.
+    // Lecture : le client (ses cartes), le kiosque / le propriétaire du salon
+    // concerné, l'admin. Le salon ne peut modifier que le statut VIP et les
+    // notes (propres à son salon).
+    match /loyaltyCards/{cardId} {
+      allow get: if request.auth != null
+        && (
+          resource == null
+          || isAdmin()
+          || isCustomer(resource.data.customerId)
+          || isSalonKiosk(resource.data.salonId)
+          || isOwner(resource.data.salonId)
+        );
+      allow list: if isAdmin()
+        || (request.auth != null && (
+            request.auth.uid == resource.data.customerId
+            || isSalonKiosk(resource.data.salonId)
+            || isOwner(resource.data.salonId)
+        ));
+      allow update: if request.auth != null
+        && isSalonKiosk(resource.data.salonId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'notes'])
+        && (!('vip' in request.resource.data) || request.resource.data.vip is bool)
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000));
+      allow create, delete: if false;
     }
 
     // ───────── Cuts ─────────
@@ -540,8 +574,9 @@ service cloud.firestore {
 
     // ───────── Avis clients (notation des coupes) ─────────
     // Un doc par coupe notée (ID = cutId pour unicité).
-    // - Le client crée son avis sur sa coupe (vérif customerId == auth.uid)
-    // - Édition possible 24h après création (sinon immuable)
+    // - Écriture par le SERVEUR uniquement (POST /api/reviews) : il vérifie que
+    //   la coupe est celle du client et tient à jour la note du salon
+    // - Édition possible 24h après création (sinon immuable, vérifié serveur)
     // - Lecture par client, kiosk du salon, owner du salon, admin
     match /cutReviews/{cutId} {
       // Get : permet la probe d'existence par un utilisateur authentifié
@@ -565,37 +600,11 @@ service cloud.firestore {
             || isOwner(resource.data.salonId)
             || isCustomerOfSalon(resource.data.salonId)
         ));
-      // Création — verrous d'intégrité :
-      //  - L'auteur (auth.uid) doit correspondre au customerId de l'avis
-      //  - Le document ID doit être strictement le cutId (unicité 1 avis / coupe)
-      //  - La coupe ciblée doit exister ET appartenir au client
-      //  - Le salonId déclaré doit correspondre à celui de la coupe (anti-spoof)
-      //  - rating est un entier dans [1, 5]
-      allow create: if request.auth != null
-        && request.auth.uid == request.resource.data.customerId
-        && cutId == request.resource.data.cutId
-        && exists(/databases/$(database)/documents/cuts/$(cutId))
-        && get(/databases/$(database)/documents/cuts/$(cutId)).data.customerId == request.auth.uid
-        && get(/databases/$(database)/documents/cuts/$(cutId)).data.salonId == request.resource.data.salonId
-        && request.resource.data.rating is number
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5;
-      // Update — verrous d'immutabilité :
-      //  - Auteur seul peut éditer dans la fenêtre 24h
-      //  - customerId / cutId / salonId / barberId / createdAt restent FIGÉS
-      //    (un client ne peut pas déplacer son avis vers un autre coiffeur)
-      //  - rating reste un entier dans [1, 5]
-      allow update: if request.auth != null
-        && request.auth.uid == resource.data.customerId
-        && request.resource.data.customerId == resource.data.customerId
-        && request.resource.data.cutId == resource.data.cutId
-        && request.resource.data.salonId == resource.data.salonId
-        && request.resource.data.barberId == resource.data.barberId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.rating is number
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5
-        && (request.time.toMillis() - resource.data.createdAt) <= (24 * 60 * 60 * 1000);
+      // Création et modification : SERVEUR UNIQUEMENT (POST /api/reviews).
+      // Le serveur vérifie que la coupe est celle du client, applique la
+      // fenêtre d'édition de 24 h et tient à jour la note du salon
+      // (ratingCount / ratingSum). Un client ne peut donc pas la fausser.
+      allow create, update: if false;
       // Pas de delete : on conserve l'historique de tous les avis.
     }
 

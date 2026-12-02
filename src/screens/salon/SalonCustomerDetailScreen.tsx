@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -25,7 +25,8 @@ import {
 import { Screen } from '@/components/Screen';
 import { Avatar } from '@/components/Avatar';
 import { subscribeConversation } from '@/services/conversations';
-import { Conversation } from '@/types';
+import { Conversation, LoyaltyCard } from '@/types';
+import { subscribeCard, updateCardPrivate } from '@/services/loyaltyCards';
 import { useT, getCurrentLocale, localeToBcp47 } from '@/i18n';
 import { confirmDestructive } from '@/lib/confirm';
 import { Card } from '@/components/Card';
@@ -71,7 +72,8 @@ export function SalonCustomerDetailScreen() {
   const { salonId } = useApp();
   const { t } = useT();
 
-  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [homeCustomer, setHomeCustomer] = useState<Customer | null>(null);
+  const [card, setCard] = useState<LoyaltyCard | null>(null);
   const [salon, setSalon] = useState<Salon | null>(null);
   const [cuts, setCuts] = useState<Cut[]>([]);
   const [reviews, setReviews] = useState<Map<string, CutReview>>(new Map());
@@ -85,11 +87,41 @@ export function SalonCustomerDetailScreen() {
   const { limits } = useSalonPlan(salonId);
   const allowVipNotes = limits.vipAndNotes;
 
+  // Le client vu PAR CE SALON : sa fiche s'il lui est rattaché, sinon (client
+  // venu d'un autre salon, dont la fiche n'est pas lisible ici) sa carte de
+  // fidélité dans ce salon. Les points des autres salons ne sont pas montrés.
+  const customer: Customer | null = useMemo(() => {
+    if (homeCustomer && homeCustomer.salonId === salonId) return homeCustomer;
+    if (card) {
+      return {
+        id: card.customerId,
+        phone: card.customerPhone || '',
+        name: card.customerName || undefined,
+        photo: card.customerPhoto || undefined,
+        salonId: card.salonId,
+        currentCount: card.currentCount,
+        totalCuts: card.totalCuts,
+        totalRewards: card.totalRewards,
+        createdAt: card.createdAt,
+        lastVisitAt: card.lastVisitAt,
+        vip: card.vip === true,
+        notes: card.notes || '',
+      };
+    }
+    return null;
+  }, [homeCustomer, card, salonId]);
+  const isHomeCustomer = !!homeCustomer && homeCustomer.salonId === salonId;
+  const notesLoaded = useRef(false);
   useEffect(() => {
-    const unsubC = subscribeCustomer(customerId, (c) => {
-      setCustomer(c);
-      if (c) setNotes(c.notes || '');
-    });
+    if (customer && !notesLoaded.current) {
+      notesLoaded.current = true;
+      setNotes(customer.notes || '');
+    }
+  }, [customer]);
+
+  useEffect(() => {
+    const unsubC = subscribeCustomer(customerId, (c) => setHomeCustomer(c));
+    const unsubCard = salonId ? subscribeCard(customerId, salonId, setCard) : undefined;
     const unsubH = subscribeRecentCuts(
       customerId,
       async (list) => {
@@ -104,6 +136,7 @@ export function SalonCustomerDetailScreen() {
         }
       },
       30,
+      salonId || undefined,
     );
     // On ne souscrit aux conversations que si le plan le permet, pour éviter
     // des permission-denied côté Firestore (rule planAllows sur conversations).
@@ -116,6 +149,7 @@ export function SalonCustomerDetailScreen() {
     }
     return () => {
       unsubC();
+      unsubCard?.();
       unsubH();
       unsubConvo?.();
       unsubSalon?.();
@@ -192,7 +226,12 @@ export function SalonCustomerDetailScreen() {
       return;
     }
     try {
-      await setCustomerVip(customer.id, !customer.vip);
+      // Le statut VIP est propre à ce salon : la carte du salon, et la fiche
+      // du client s'il lui est rattaché (affichages historiques).
+      if (isHomeCustomer) await setCustomerVip(customer.id, !customer.vip);
+      if (salonId) {
+        await updateCardPrivate(customer.id, salonId, { vip: !customer.vip }).catch(() => undefined);
+      }
       Haptics.selectionAsync();
     } catch (e: any) {
       Alert.alert(t('common.error'), e.message);
@@ -203,7 +242,10 @@ export function SalonCustomerDetailScreen() {
     if (!customer || !allowVipNotes) return;
     setSavingNotes(true);
     try {
-      await setCustomerNotes(customer.id, notes);
+      if (isHomeCustomer) await setCustomerNotes(customer.id, notes);
+      if (salonId) {
+        await updateCardPrivate(customer.id, salonId, { notes }).catch(() => undefined);
+      }
     } catch (e: any) {
       Alert.alert(t('common.error'), e.message);
     } finally {

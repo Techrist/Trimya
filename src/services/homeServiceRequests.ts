@@ -35,7 +35,7 @@ import {
   Customer,
   Salon,
 } from '@/types';
-import { sendPush } from './push';
+import { notifyServer } from './notifyServer';
 
 const COLLECTION = 'homeServiceRequests';
 
@@ -79,19 +79,8 @@ export async function createHomeServiceRequest(
   };
   await setDoc(ref, req);
 
-  // Push au kiosk salon (best effort — pas critique si ça échoue)
-  if (p.salon?.kioskPushToken) {
-    try {
-      await sendPush({
-        token: p.salon.kioskPushToken,
-        title: '🏠 Nouvelle demande à domicile',
-        body: `${req.customerName || req.customerPhone} demande ${req.barberName}.`,
-        data: { type: 'homeRequest', requestId: req.id },
-      });
-    } catch {
-      /* ignore */
-    }
-  }
+  // Notification au salon via le serveur (best effort).
+  await notifyServer({ kind: 'homeRequest', requestId: req.id });
 
   return req;
 }
@@ -218,42 +207,9 @@ export async function updateHomeServiceRequestStatus(
 
   await updateDoc(ref, patch);
 
-  // Push notif (best effort) au client lorsque le salon a agi
-  if (p.by === 'salon' && p.customer?.pushToken && p.customer.pushEnabled !== false) {
-    let title = 'Trimya';
-    let body = '';
-    switch (p.status) {
-      case 'confirmed':
-        title = '🏠 Demande confirmée ✅';
-        body = `${p.request.barberName} viendra à ton adresse.`;
-        break;
-      case 'proposed':
-        title = '🏠 Nouvelle proposition';
-        body = p.proposeMessage || 'Le salon te propose une alternative.';
-        break;
-      case 'refused':
-        title = '🏠 Demande refusée';
-        body =
-          p.refuseMessage ||
-          'Le salon ne peut pas servir ta demande pour le moment.';
-        break;
-      case 'completed':
-        title = '🏠 Prestation terminée';
-        body = 'À très bientôt pour la prochaine coupe !';
-        break;
-    }
-    if (body) {
-      try {
-        await sendPush({
-          token: p.customer.pushToken,
-          title,
-          body,
-          data: { type: 'homeRequest', requestId: p.request.id },
-        });
-      } catch {
-        /* ignore */
-      }
-    }
+  // Notification au client (via le serveur) lorsque le salon a agi.
+  if (p.by === 'salon') {
+    await notifyServer({ kind: 'homeRequestUpdate', requestId: p.request.id });
   }
 }
 

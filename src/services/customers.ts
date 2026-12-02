@@ -11,7 +11,8 @@ import {
   orderBy,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { Customer } from '@/types';
+import { Customer, LoyaltyCard } from '@/types';
+import { subscribeSalonCards } from './loyaltyCards';
 
 export async function findCustomerByPhone(
   phone: string,
@@ -97,27 +98,60 @@ export function subscribeCustomer(
 }
 
 /**
- * Real-time list of all customers belonging to a given salon.
+ * Liste en temps réel des clients d'un salon :
+ *  - ceux qui lui sont rattachés (fiche client, compteurs de leur carte ici) ;
+ *  - ceux venus d'un autre salon (carte de fidélité de CE salon).
+ * Un client garde ses points dans chaque salon : plus de « transfert ».
  */
 export function subscribeSalonCustomers(
   salonId: string,
   cb: (customers: Customer[]) => void,
 ): () => void {
-  const q = query(collection(db, 'customers'), where('salonId', '==', salonId));
-  return onSnapshot(
-    q,
+  let home: Customer[] = [];
+  let cards: LoyaltyCard[] = [];
+  const emit = () => {
+    const homeIds = new Set(home.map((c) => c.id));
+    const visitors: Customer[] = cards
+      .filter((c) => !homeIds.has(c.customerId))
+      .map((c) => ({
+        id: c.customerId,
+        phone: c.customerPhone || '',
+        name: c.customerName || undefined,
+        photo: c.customerPhoto || undefined,
+        salonId,
+        currentCount: c.currentCount,
+        totalCuts: c.totalCuts,
+        totalRewards: c.totalRewards,
+        createdAt: c.createdAt,
+        lastVisitAt: c.lastVisitAt,
+        vip: c.vip === true,
+        notes: c.notes || '',
+      }));
+    cb([...home, ...visitors]);
+  };
+  const unsubHome = onSnapshot(
+    query(collection(db, 'customers'), where('salonId', '==', salonId)),
     (snap) => {
-      const list = snap.docs.map((d) => ({
+      home = snap.docs.map((d) => ({
         id: d.id,
         ...(d.data() as Omit<Customer, 'id'>),
       }));
-      cb(list);
+      emit();
     },
     (err) => {
       console.warn('[customers] subscribeSalonCustomers error:', err.message);
-      cb([]);
+      home = [];
+      emit();
     },
   );
+  const unsubCards = subscribeSalonCards(salonId, (list) => {
+    cards = list;
+    emit();
+  });
+  return () => {
+    unsubHome();
+    unsubCards();
+  };
 }
 
 export async function setCustomerVip(customerId: string, vip: boolean): Promise<void> {

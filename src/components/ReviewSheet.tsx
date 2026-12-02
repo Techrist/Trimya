@@ -83,9 +83,13 @@ export function ReviewSheet({
               <Text style={styles.label}>
                 {existing
                   ? t('review.sheet.editLabel')
-                  : t('review.sheet.label')}
+                  : barberName
+                    ? t('review.sheet.label')
+                    : t('review.sheet.labelSalon')}
               </Text>
-              <Text style={styles.barberName}>{barberName}</Text>
+              <Text style={styles.barberName}>
+                {barberName || t('review.sheet.salonName')}
+              </Text>
             </View>
           </View>
 

@@ -5,19 +5,12 @@ import {
   getDocs,
   onSnapshot,
   query,
-  setDoc,
-  updateDoc,
   where,
   orderBy,
   limit,
 } from 'firebase/firestore';
 import { db, auth } from './firebase';
-import {
-  Cut,
-  CutReview,
-  REVIEW_EDIT_WINDOW_MS,
-  REVIEW_PROMPT_WINDOW_MS,
-} from '@/types';
+import { Cut, CutReview, REVIEW_PROMPT_WINDOW_MS } from '@/types';
 
 /**
  * Service de gestion des avis clients sur les coupes.
@@ -31,6 +24,10 @@ import {
  */
 
 const COLLECTION = 'cutReviews';
+
+/** Backend qui héberge `/api/reviews` (même valeur que pour les coupes). */
+const ADMIN_API_URL =
+  process.env.EXPO_PUBLIC_ADMIN_API_URL || 'https://admin.trimya.app';
 
 interface SubmitReviewParams {
   cut: Pick<Cut, 'id' | 'customerId' | 'salonId' | 'barberId' | 'barberName'>;
@@ -49,64 +46,50 @@ interface SubmitReviewParams {
  * qui exige `auth.uid == request.resource.data.customerId`.
  */
 export async function submitReview(p: SubmitReviewParams): Promise<CutReview> {
-  const now = Date.now();
-  const ref = doc(db, COLLECTION, p.cut.id);
-
   const me = auth.currentUser;
-  const meUid = me?.uid;
-  if (!meUid) {
+  if (!me) {
     throw new Error('Non authentifié — reconnecte-toi.');
   }
   // Défense en profondeur : on refuse côté client toute tentative de noter
-  // la coupe d'un autre client. La rule Firestore vérifie déjà ça mais on
-  // évite un round-trip + un message d'erreur générique pour l'utilisateur.
-  if (meUid !== p.cut.customerId) {
+  // la coupe d'un autre client (le serveur le vérifie aussi).
+  if (me.uid !== p.cut.customerId) {
     throw new Error('Tu ne peux noter que tes propres coupes.');
   }
 
-  // Fallback : si la rule `get` refuse pour un doc inexistant (rules pas
-  // encore déployées en prod), on traite comme "n'existe pas" et on tente
-  // directement le create. La rule create rejettera si vraiment interdit.
-  let existing: Awaited<ReturnType<typeof getDoc>> | null = null;
-  try {
-    existing = await getDoc(ref);
-  } catch {
-    existing = null;
-  }
-
   const cleanComment = p.comment?.trim().slice(0, 280) || '';
-
-  if (existing && existing.exists()) {
-    const prev = existing.data() as CutReview;
-    if (now - prev.createdAt > REVIEW_EDIT_WINDOW_MS) {
-      throw new Error('review_edit_window_passed');
-    }
-    await updateDoc(ref, {
+  const idToken = await me.getIdToken();
+  const res = await fetch(`${ADMIN_API_URL}/api/reviews`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({
+      cutId: p.cut.id,
       rating: p.rating,
-      ...(cleanComment ? { comment: cleanComment } : { comment: '' }),
-      updatedAt: now,
-    });
-    return {
-      ...prev,
-      rating: p.rating,
-      comment: cleanComment || undefined,
-      updatedAt: now,
-    };
+      ...(cleanComment ? { comment: cleanComment } : {}),
+    }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    // Le code d'erreur du serveur (review_edit_window_passed…) est remonté
+    // tel quel : humanizeError le transforme en message lisible.
+    throw new Error((data as { error?: string }).error ?? 'internal_error');
   }
 
-  const review: CutReview = {
+  const now = Date.now();
+  return {
     id: p.cut.id,
     cutId: p.cut.id,
-    customerId: meUid,
+    customerId: me.uid,
     salonId: p.cut.salonId,
     ...(p.cut.barberId ? { barberId: p.cut.barberId } : {}),
     ...(p.cut.barberName ? { barberName: p.cut.barberName } : {}),
     rating: p.rating,
     ...(cleanComment ? { comment: cleanComment } : {}),
     createdAt: now,
+    updatedAt: now,
   };
-  await setDoc(ref, review);
-  return review;
 }
 
 /** Récupère l'avis d'une coupe si présent. */
@@ -185,15 +168,11 @@ export function subscribeSalonReviews(
 }
 
 /**
- * True si la coupe est éligible à recevoir une note (récente + a un coiffeur
- * + pas encore notée + pas une coupe offerte récompense).
+ * True si la coupe est récente et donc notable. Le coiffeur n'est plus
+ * obligatoire : un salon sans coiffeur configuré peut aussi être noté.
+ * (Une coupe offerte par la fidélité peut elle aussi être notée.)
  */
 export function isCutEligibleForReview(cut: Cut, now = Date.now()): boolean {
-  if (!cut.barberId) return false;
-  if (cut.wasReward) {
-    // Une coupe offerte récompense peut quand même être notée — on garde
-    // la possibilité. Si tu veux exclure les rewards : `return false;`
-  }
   return now - cut.createdAt <= REVIEW_PROMPT_WINDOW_MS;
 }
 

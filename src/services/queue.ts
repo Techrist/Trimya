@@ -19,7 +19,7 @@ import {
   Salon,
   SenderRole,
 } from '@/types';
-import { sendPush } from './push';
+import { notifyServer } from './notifyServer';
 
 /**
  * Service "File d'attente" : un client signale son arrivée imminente
@@ -235,26 +235,11 @@ export function formatEta(eta: QueueEta): string {
 // ───────────────────────────────────────────────────────────────────
 
 async function notifySalonIfPossible(
-  salon: Salon | null | undefined,
+  _salon: Salon | null | undefined,
   entry: QueueEntry,
   kind: 'created' | 'updated',
 ): Promise<void> {
-  const token = salon?.kioskPushToken;
-  if (!token) return;
-  const who = entry.customerName?.trim() || entry.customerPhone || 'Un client';
-  const title =
-    kind === 'created'
-      ? '🚶 Client en route'
-      : '🔄 ETA mis à jour';
-  const body = `${who} arrive dans ${formatEta(entry.etaMinutes)}.`;
-  try {
-    await sendPush({
-      token,
-      title,
-      body,
-      data: { type: 'queue', entryId: entry.id, salonId: entry.salonId },
-    });
-  } catch {
-    /* ignore — pas critique si le push échoue */
-  }
+  // L'envoi passe par le serveur : il connaît le jeton du salon (web ou
+  // natif) et construit le message. Pas critique si ça échoue.
+  await notifyServer({ kind: 'queue', entryId: entry.id, event: kind });
 }

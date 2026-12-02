@@ -16,6 +16,7 @@ import {
   Star,
   Scissors,
   Home,
+  Store,
 } from 'lucide-react-native';
 import { Screen } from '@/components/Screen';
 import { ProgressIndicator } from '@/components/ProgressIndicator';
@@ -336,9 +337,9 @@ export function ClientDashboardScreen() {
               {t('review.prompt.title')}
             </Text>
             <Text style={styles.reviewPromptBody} numberOfLines={2}>
-              {t('review.prompt.body', {
-                barber: pendingReviewCut.barberName || '',
-              })}
+              {pendingReviewCut.barberName
+                ? t('review.prompt.body', { barber: pendingReviewCut.barberName })
+                : t('review.prompt.bodySalon')}
             </Text>
             <Text style={styles.reviewPromptCta}>
               {t('review.prompt.cta')}
@@ -401,6 +402,15 @@ export function ClientDashboardScreen() {
       </View>
 
       {nextReservation && <NextReservationCard r={nextReservation} onPress={() => nav.navigate('ReservationsTab')} />}
+
+      <Pressable
+        onPress={() => nav.navigate('ClientSalons')}
+        style={styles.historyLink}
+      >
+        <Store color={colors.textMuted} size={18} strokeWidth={2} />
+        <Text style={styles.historyLinkText}>{t('client.dashboard.viewSalons')}</Text>
+        <ChevronRight color={colors.textDim} size={18} strokeWidth={2} />
+      </Pressable>
 
       <Pressable
         onPress={() => nav.navigate('ClientHistory')}

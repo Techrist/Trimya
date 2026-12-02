@@ -5,18 +5,23 @@ import { logServerError } from "@/lib/api-errors";
 import { handleOptions } from "@/lib/cors";
 import { json, requireUid } from "@/lib/http";
 import { consumeLimit, RateLimitError } from "@/lib/rate-limit";
+import { cardId, resolveCardSalonId, subscriptionApplies } from "@/lib/loyalty";
 
 /**
  * POST /api/customers/lookup — un kiosque lit la fiche d'un client qu'il
  * vient de scanner, quand ce client n'est encore rattaché à AUCUN salon.
  *
- * Pourquoi : les règles Firestore ne laissent un kiosque lire un client que
- * s'il appartient déjà à son salon. Un nouveau client (salonId vide) n'est
- * donc pas lisible au premier scan. Il sera rattaché définitivement à ce
- * salon à la première coupe enregistrée (POST /api/cuts/add).
+ * Pourquoi : les règles Firestore ne laissent un kiosque lire que les clients
+ * rattachés à son salon. Or un client peut maintenant se faire coiffer dans
+ * n'importe quel salon (une carte de fidélité par salon, voir lib/loyalty.ts) :
+ * un nouveau client (salonId vide) ou venu d'un autre salon n'est donc pas
+ * lisible directement au scan.
  *
- * Sécurité : Bearer = kiosque appairé au salon demandé ; seuls les clients
- * sans salon, ou déjà rattachés à CE salon, sont renvoyés ; champs limités au
+ * La réponse décrit le client VU PAR CE SALON : `salonId` = le salon qui
+ * scanne, compteurs = ceux de sa carte dans ce salon (0 s'il n'en a pas
+ * encore). Aucune donnée d'un autre salon (vip, notes) n'est divulguée.
+ *
+ * Sécurité : Bearer = kiosque appairé au salon demandé ; champs limités au
  * nécessaire (pas d'email) ; 120 lectures / 10 min / kiosque.
  */
 const Body = z.object({
@@ -62,24 +67,59 @@ export async function POST(req: NextRequest) {
     const c = snap.data() ?? {};
 
     const home = typeof c.salonId === "string" ? c.salonId : "";
-    if (home && home !== salonId) return json(origin, { error: "wrong_salon" }, 403);
+    const scanData = salonSnap.data() ?? {};
+
+    // Carte qui compte pour ce salon (la carte de rattachement en fidélité
+    // partagée de chaîne), sinon repli sur les compteurs historiques du client.
+    let homeOwnerId: string | undefined;
+    if (home && home !== salonId) {
+      const homeSnap = await adminDb.collection("salons").doc(home).get();
+      homeOwnerId = homeSnap.data()?.ownerId as string | undefined;
+    }
+    const { cardSalonId, chainShared } = resolveCardSalonId({
+      scanSalonId: salonId,
+      customerSalonId: home,
+      scanSalonOwnerId: scanData.ownerId as string | undefined,
+      scanSalonShared: !!scanData.loyaltySharedWithOwner,
+      homeSalonOwnerId: homeOwnerId,
+    });
+    const cardSnap = await adminDb
+      .collection("loyaltyCards")
+      .doc(cardId(customerId, cardSalonId))
+      .get();
+    const card = cardSnap.exists ? (cardSnap.data() ?? {}) : null;
+    // Sans carte : si c'est le salon de rattachement, ce sont les compteurs
+    // du client (reprise des données d'avant) ; sinon un nouveau départ.
+    const legacy = !card && home === cardSalonId;
+    const src = card ?? (legacy ? c : {});
+    const isHome = home === salonId;
 
     return json(origin, {
       ok: true,
       customer: {
         id: snap.id,
-        salonId: home,
+        salonId,
         name: c.name ?? "",
         lastName: c.lastName ?? "",
         phone: c.phone ?? "",
         photo: c.photo ?? "",
-        currentCount: Number(c.currentCount ?? 0),
-        totalCuts: Number(c.totalCuts ?? 0),
-        totalRewards: Number(c.totalRewards ?? 0),
-        vip: c.vip === true,
+        currentCount: Number(src.currentCount ?? 0),
+        totalCuts: Number(src.totalCuts ?? 0),
+        totalRewards: Number(src.totalRewards ?? 0),
+        vip: (card ? card.vip : isHome ? c.vip : false) === true,
         createdAt: Number(c.createdAt ?? 0),
-        lastVisitAt: Number(c.lastVisitAt ?? 0),
-        subscriptionExpiresAt: Number(c.subscriptionExpiresAt ?? 0),
+        lastVisitAt: Number(card?.lastVisitAt ?? (isHome ? c.lastVisitAt : 0) ?? 0),
+        // L'abonnement n'est montré que s'il vaut dans CE salon.
+        subscriptionExpiresAt: subscriptionApplies({
+          expiresAt: Number(c.subscriptionExpiresAt ?? 0),
+          now: Date.now(),
+          subscriptionSalonId: typeof c.subscriptionSalonId === "string" ? c.subscriptionSalonId : undefined,
+          customerSalonId: home || salonId,
+          scanSalonId: salonId,
+          chainShared,
+        })
+          ? Number(c.subscriptionExpiresAt)
+          : 0,
       },
     });
   } catch (e) {
