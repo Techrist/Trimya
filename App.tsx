@@ -8,6 +8,11 @@ import { AppProvider } from '@/contexts/AppContext';
 import { I18nProvider } from '@/i18n';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { colors } from '@/theme';
+import { capturePendingSalonFromUrl } from '@/services/pendingSalon';
+
+// Web : mémorise `?salon=` (lien « Choisir ce salon » de la carte) avant que
+// la navigation ne réécrive l'adresse.
+void capturePendingSalonFromUrl();
 
 // Silence expected warnings in Expo Go that don't apply to dev/prod builds.
 LogBox.ignoreLogs([

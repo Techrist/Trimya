@@ -8,7 +8,7 @@ import {
   Alert,
   Pressable,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChevronLeft } from 'lucide-react-native';
 import { Screen } from '@/components/Screen';
@@ -37,6 +37,9 @@ type Nav = NativeStackNavigationProp<ReservationsStackParamList, 'ReservationFor
 
 export function ClientReservationFormScreen() {
   const nav = useNavigation<Nav>();
+  // Salon choisi depuis « Mes salons » ; sinon le salon de rattachement.
+  const route = useRoute<RouteProp<ReservationsStackParamList, 'ReservationForm'>>();
+  const targetSalonId = route.params?.salonId;
   const { t } = useT();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [salon, setSalon] = useState<Salon | null>(null);
@@ -56,12 +59,13 @@ export function ClientReservationFormScreen() {
       if (!id) return;
       const c = await getCustomer(id);
       setCustomer(c);
-      if (c?.salonId) {
-        const s = await getSalon(c.salonId);
+      const sid = targetSalonId || c?.salonId;
+      if (sid) {
+        const s = await getSalon(sid);
         setSalon(s);
       }
     })();
-  }, []);
+  }, [targetSalonId]);
 
   // Horaires du jour sélectionné — utilisé pour afficher au client
   // si le salon est ouvert ou fermé ce jour-là.
@@ -88,6 +92,7 @@ export function ClientReservationFormScreen() {
         service,
         scheduledFor: time,
         note: note.trim() || undefined,
+        salonId: targetSalonId,
       });
       await alertAndWait({
         title: t('reservation.form.sentTitle'),

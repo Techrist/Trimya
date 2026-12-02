@@ -22,6 +22,8 @@ interface CreateReservationParams {
   service: ReservationService;
   scheduledFor: number;
   note?: string;
+  /** Salon visé ; par défaut le salon de rattachement du client. */
+  salonId?: string;
 }
 
 export async function createReservation(
@@ -32,7 +34,7 @@ export async function createReservation(
   const reservation: Reservation = {
     id: ref.id,
     customerId: p.customer.id,
-    salonId: p.customer.salonId,
+    salonId: p.salonId || p.customer.salonId,
     customerName: p.customer.name || '',
     customerPhone: p.customer.phone,
     service: p.service,

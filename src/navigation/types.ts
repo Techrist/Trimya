@@ -89,7 +89,7 @@ export type MessagesStackParamList = {
 // Reservations stack — used by both client and salon (different screens, same routes)
 export type ReservationsStackParamList = {
   ReservationsList: undefined;
-  ReservationForm: undefined;
+  ReservationForm: { salonId?: string } | undefined;
   ReservationDetail: { reservationId: string };
   ProposeReservation: { reservationId: string };
   RefuseReservation: { reservationId: string };

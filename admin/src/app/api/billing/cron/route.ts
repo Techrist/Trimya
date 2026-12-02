@@ -4,6 +4,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { logServerError } from "@/lib/api-errors";
 import { sendExpiryReminder } from "@/lib/billing-notify";
 import { syncSalonsInheritedPlan } from "@/lib/owners";
+import { runSetupReminders } from "@/lib/setup-reminder";
 import { DAY_MS, PLANS, type PlanId } from "@/lib/plans";
 
 /**
@@ -105,5 +106,16 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, ...report });
+  // 3) Rappel quotidien aux salons qui n'ont pas placé leur salon sur la carte
+  let setupReminders = 0;
+  try {
+    const r = await runSetupReminders(now);
+    setupReminders = r.sent;
+    report.errors += r.errors;
+  } catch (e) {
+    report.errors += 1;
+    logServerError("billing.cron.setup", e);
+  }
+
+  return NextResponse.json({ ok: true, ...report, setupReminders });
 }

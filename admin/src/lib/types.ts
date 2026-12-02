@@ -16,6 +16,10 @@ export interface Salon {
   activatedAt: number;
   createdAt: number;
   disabledAt?: number;
+  /** Mise en avant sur la carte publique, jusqu'à cette date (ms). */
+  sponsoredUntil?: number;
+  location?: { address: string; city?: string };
+  publicListing?: boolean;
   kioskUserIds?: string[];
   kioskPushToken?: string;
   logoUrl?: string;

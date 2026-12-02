@@ -21,7 +21,7 @@ function esc(s: string): string {
   );
 }
 
-function emailShell(title: string, lines: string[]): { html: string; text: string } {
+export function emailShell(title: string, lines: string[]): { html: string; text: string } {
   const html = `<!doctype html>
 <html lang="fr"><body style="margin:0;padding:0;background:#0b0b0d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f4f4f5;">
 <div style="max-width:560px;margin:0 auto;padding:40px 24px;">

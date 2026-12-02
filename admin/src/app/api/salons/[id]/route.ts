@@ -10,6 +10,8 @@ const PatchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("disable") }),
   z.object({ action: z.literal("enable") }),
   z.object({ action: z.literal("reset-kiosks") }),
+  z.object({ action: z.literal("sponsor"), days: z.number().int().min(1).max(365) }),
+  z.object({ action: z.literal("unsponsor") }),
 ]);
 
 export async function PATCH(
@@ -64,6 +66,19 @@ export async function PATCH(
     }
     case "enable": {
       await salonRef.update({ disabledAt: 0 });
+      return NextResponse.json({ ok: true });
+    }
+    case "sponsor": {
+      // Mise en avant sur la carte publique, pour `days` jours. Prolonge la
+      // période en cours si elle n'est pas terminée.
+      const now = Date.now();
+      const current = typeof data.sponsoredUntil === "number" && data.sponsoredUntil > now ? data.sponsoredUntil : now;
+      const until = current + parsed.data.days * 24 * 60 * 60 * 1000;
+      await salonRef.update({ sponsoredUntil: until });
+      return NextResponse.json({ ok: true, sponsoredUntil: until });
+    }
+    case "unsponsor": {
+      await salonRef.update({ sponsoredUntil: 0 });
       return NextResponse.json({ ok: true });
     }
     case "reset-kiosks": {

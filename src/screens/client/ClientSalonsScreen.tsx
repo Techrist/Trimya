@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, Linking } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ChevronLeft, Gift, MapPin, Store } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, Gift, MapPin, Store } from 'lucide-react-native';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { storage } from '@/services/storage';
 import { subscribeCustomerCards } from '@/services/loyaltyCards';
+import { useSalonPlan } from '@/hooks/useSalonPlan';
 import { useT, getCurrentLocale, localeToBcp47 } from '@/i18n';
 import { colors, spacing, typography, radius } from '@/theme';
 import { LoyaltyCard } from '@/types';
@@ -92,7 +93,18 @@ export function ClientSalonsScreen() {
           data={cards}
           keyExtractor={(c) => c.id}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => <SalonCardRow card={item} t={t} />}
+          renderItem={({ item }) => (
+            <SalonCardRow
+              card={item}
+              t={t}
+              onBook={() =>
+                nav.navigate('ClientTabs', {
+                  screen: 'ReservationsTab',
+                  params: { screen: 'ReservationForm', params: { salonId: item.salonId } },
+                } as never)
+              }
+            />
+          )}
           ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         />
       )}
@@ -103,10 +115,14 @@ export function ClientSalonsScreen() {
 function SalonCardRow({
   card,
   t,
+  onBook,
 }: {
   card: LoyaltyCard;
   t: (key: any, params?: Record<string, string | number>) => string;
+  onBook: () => void;
 }) {
+  // La réservation en ligne dépend du plan du salon (Pro).
+  const { limits } = useSalonPlan(card.salonId);
   const threshold = card.threshold > 0 ? card.threshold : 4;
   const ready = card.currentCount >= threshold;
   const shown = Math.min(card.currentCount, threshold);
@@ -154,6 +170,13 @@ function SalonCardRow({
           {t('client.salons.remaining', { count: threshold - shown })}
         </Text>
       )}
+
+      {limits.reservations ? (
+        <Pressable onPress={onBook} style={styles.bookBtn} accessibilityRole="button">
+          <CalendarDays color={colors.black} size={16} strokeWidth={2.2} />
+          <Text style={styles.bookText}>{t('client.salons.book')}</Text>
+        </Pressable>
+      ) : null}
     </Card>
   );
 }
@@ -220,6 +243,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.border,
   },
+  bookBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+  },
+  bookText: { ...typography.caption, color: colors.black, fontWeight: '700' },
   dotOn: { backgroundColor: colors.accent },
   reward: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   rewardText: { ...typography.caption, color: colors.accent, fontWeight: '700' },

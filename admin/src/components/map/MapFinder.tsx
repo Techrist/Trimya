@@ -39,6 +39,7 @@ const T = {
     noRating: "Pas encore d'avis",
     reviews: (n: number) => `${n} avis`,
     route: "Itinéraire",
+    choose: "Choisir ce salon",
     waze: "Waze",
     km: "km",
     privacy: "Ta position sert uniquement à chercher les salons proches : elle n'est jamais enregistrée.",
@@ -60,6 +61,7 @@ const T = {
     noRating: "No reviews yet",
     reviews: (n: number) => `${n} review${n > 1 ? "s" : ""}`,
     route: "Directions",
+    choose: "Choose this salon",
     waze: "Waze",
     km: "km",
     privacy: "Your position is only used to find nearby salons: it is never stored.",
@@ -210,7 +212,13 @@ export function MapFinder({ locale }: { locale: "fr" | "en" }) {
                     ) : null}
                   </div>
                 </button>
-                <div className="mt-3 flex gap-2 text-sm font-semibold">
+                <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
+                  <a
+                    className="rounded-full bg-primary px-4 py-2 text-ink"
+                    href={`https://app.trimya.app/?salon=${encodeURIComponent(s.id)}`}
+                  >
+                    {t.choose}
+                  </a>
                   <a
                     className="rounded-full bg-ink px-4 py-2 text-on-ink"
                     target="_blank"

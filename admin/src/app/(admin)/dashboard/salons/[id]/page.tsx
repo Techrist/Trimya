@@ -210,8 +210,9 @@ export default function SalonDetailPage({
   }, [id]);
 
   async function runAction(
-    action: "regenerate-code" | "disable" | "enable" | "reset-kiosks",
+    action: "regenerate-code" | "disable" | "enable" | "reset-kiosks" | "sponsor" | "unsponsor",
     confirmMessage?: string,
+    extra?: Record<string, unknown>,
   ) {
     if (confirmMessage && !(await confirmDialog(confirmMessage))) return;
     setBusy(action);
@@ -219,7 +220,7 @@ export default function SalonDetailPage({
     try {
       const res = await adminFetch(`/api/salons/${id}`, {
         method: "PATCH",
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, ...extra }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -274,6 +275,7 @@ export default function SalonDetailPage({
   }
 
   const disabled = !!salon.disabledAt;
+  const sponsored = typeof salon.sponsoredUntil === "number" && salon.sponsoredUntil > Date.now();
   const activated = salon.activatedAt > 0;
   const kioskCount = salon.kioskUserIds?.length ?? 0;
 
@@ -705,6 +707,39 @@ export default function SalonDetailPage({
             Réinitialiser les tablettes
           </Button>
         ) : null}
+      </Card>
+
+      <Card>
+        <CardTitle>Mise en avant sur la carte</CardTitle>
+        <CardDescription>
+          {sponsored
+            ? `Salon sponsorisé jusqu'au ${new Date(salon.sponsoredUntil as number).toLocaleDateString("fr-FR")}. Il apparaît en tête des résultats avec le badge « Sponsorisé ».`
+            : "Mets ce salon en tête des résultats de la carte publique, avec un badge « Sponsorisé » visible. Les avis et la note restent réels."}
+          {!salon.location ? " Attention : ce salon n'a pas encore enregistré sa position, il n'apparaîtra pas sur la carte." : ""}
+        </CardDescription>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[7, 30, 90].map((d) => (
+            <Button
+              key={d}
+              variant="secondary"
+              size="sm"
+              onClick={() => runAction("sponsor", undefined, { days: d })}
+              loading={busy === "sponsor"}
+            >
+              {sponsored ? `Prolonger de ${d} jours` : `Sponsoriser ${d} jours`}
+            </Button>
+          ))}
+          {sponsored ? (
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => runAction("unsponsor", "Arrêter la mise en avant de ce salon ?")}
+              loading={busy === "unsponsor"}
+            >
+              Arrêter
+            </Button>
+          ) : null}
+        </div>
       </Card>
 
       <Card

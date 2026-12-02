@@ -4,7 +4,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CameraView, useCameraPermissions, BarcodeScanningResult } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
-import { Footprints } from 'lucide-react-native';
+import { Footprints, MapPin } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/Screen';
 import { Button } from '@/components/Button';
@@ -27,7 +27,7 @@ export function SalonScannerScreen() {
   const [scanned, setScanned] = useState(false);
   const lastScanRef = useRef<{ id: string; at: number } | null>(null);
   const { salonId } = useApp();
-  const { limits } = useSalonPlan(salonId);
+  const { limits, salon } = useSalonPlan(salonId);
   const queueCount = useSalonQueueCount(limits.queueSignal ? salonId : null);
 
   useFocusEffect(
@@ -126,6 +126,16 @@ export function SalonScannerScreen() {
       />
 
       <View style={styles.overlay} pointerEvents="box-none">
+        {salon && !salon.location ? (
+          <Pressable
+            onPress={() => (nav.getParent() as any)?.navigate('ProfileTab')}
+            style={styles.locationBanner}
+            accessibilityRole="button"
+          >
+            <MapPin color={colors.black} size={18} strokeWidth={2.4} />
+            <Text style={styles.locationBannerText}>{t('salon.location.banner')}</Text>
+          </Pressable>
+        ) : null}
         <View style={styles.topBar}>
           <Logo size={56} />
           {limits.queueSignal ? (
@@ -185,6 +195,23 @@ export function SalonScannerScreen() {
 const FRAME = 260;
 
 const styles = StyleSheet.create({
+  // Posé en absolu sous la barre du haut : l'overlay répartit ses enfants
+  // avec space-between, un enfant de plus déplacerait la barre au milieu.
+  locationBanner: {
+    position: 'absolute',
+    top: 120,
+    left: spacing.lg,
+    right: spacing.lg,
+    zIndex: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+  },
+  locationBannerText: { flex: 1, ...typography.caption, color: colors.black, fontWeight: '700' },
   container: { flex: 1, backgroundColor: colors.black },
   overlay: {
     ...StyleSheet.absoluteFillObject,

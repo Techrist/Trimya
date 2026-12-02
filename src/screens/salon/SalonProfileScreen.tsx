@@ -36,6 +36,7 @@ import { confirmDestructive } from '@/lib/confirm';
 import { SalonPlanCard } from '@/components/SalonPlanCard';
 import { OpeningHoursEditor } from '@/components/OpeningHoursEditor';
 import { SubscriptionPriceEditor } from '@/components/SubscriptionPriceEditor';
+import { SalonContactEmailEditor } from '@/components/SalonContactEmailEditor';
 import { SalonLocationEditor } from '@/components/SalonLocationEditor';
 import { RewardThresholdEditor } from '@/components/RewardThresholdEditor';
 import { LockedFeatureCard } from '@/components/LockedFeatureCard';
@@ -207,6 +208,7 @@ export function SalonProfileScreen() {
       </Card>
 
       {salonId ? <SalonLocationEditor salonId={salonId} salon={salon} /> : null}
+      {salonId ? <SalonContactEmailEditor salonId={salonId} /> : null}
 
       <Text style={styles.sectionTitle}>{t('plan.profile.title')}</Text>
       <SalonPlanCard salonId={salonId} />

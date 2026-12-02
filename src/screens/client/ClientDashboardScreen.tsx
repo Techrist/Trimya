@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { consumePendingSalon } from '@/services/pendingSalon';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import {
@@ -84,6 +85,19 @@ export function ClientDashboardScreen() {
   const lastSeenCutIdRef = useRef<string | null>(null);
   /** Seuil pour décider si une coupe vient JUSTE d'être ajoutée (1 minute). */
   const FRESH_CUT_THRESHOLD_MS = 60 * 1000;
+
+  // Salon choisi depuis la carte du site (lien ?salon=…) : on le rattache, puis
+  // on montre « Mes salons ».
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const done = await consumePendingSalon();
+      if (done && !cancelled) nav.navigate('ClientSalons');
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [nav]);
 
   useEffect(() => {
     let unsubCustomer: (() => void) | undefined;
