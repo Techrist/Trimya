@@ -229,6 +229,36 @@ export function siteGraph(locale: Locale = "fr") {
 
 // ─── Blog ───────────────────────────────────────────────────
 
+/*
+ * Sur les pages du blog, l'organisation et les apps ne sont pas décrites
+ * ailleurs dans la page : une simple référence « @id » laisse Google sans type
+ * (« Type d'objet non valide pour le champ author »). On les déclare donc avec
+ * leur type et leur nom, en gardant le même @id que sur l'accueil.
+ */
+const ORG_REF = {
+  "@type": "Organization",
+  "@id": ORG_ID,
+  name: "Trimya",
+  url: SITE_URL,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-mark.png` },
+};
+const PRO_APP_REF = {
+  "@type": "SoftwareApplication",
+  "@id": PRO_APP_ID,
+  name: "Trimya Pro",
+  url: "https://pro.trimya.app",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+};
+const CLIENT_APP_REF = {
+  "@type": "SoftwareApplication",
+  "@id": CLIENT_APP_ID,
+  name: "Trimya",
+  url: "https://app.trimya.app",
+  applicationCategory: "LifestyleApplication",
+  operatingSystem: "Web",
+};
+
 /** Page d'index du blog : le Blog et la liste de ses articles. */
 export function blogIndex(
   posts: { url: string; title: string; excerpt: string; published: string; image: string }[],
@@ -243,7 +273,7 @@ export function blogIndex(
     url,
     name,
     inLanguage: locale,
-    publisher: { "@id": ORG_ID },
+    publisher: ORG_REF,
     isPartOf: { "@id": WEBSITE_ID },
     blogPost: posts.map((p) => ({
       "@type": "BlogPosting",
@@ -252,7 +282,7 @@ export function blogIndex(
       url: `${SITE_URL}${p.url}`,
       datePublished: p.published,
       image: `${SITE_URL}${p.image}`,
-      author: { "@id": ORG_ID },
+      author: ORG_REF,
     })),
   };
 }
@@ -292,11 +322,11 @@ export function blogPostGraph(a: {
         image: abs(a.image),
         keywords: a.keywords.join(", "),
         wordCount: a.wordCount,
-        author: { "@id": ORG_ID },
-        publisher: { "@id": ORG_ID },
+        author: ORG_REF,
+        publisher: ORG_REF,
         isPartOf: { "@id": `${SITE_URL}${path("blog", a.locale)}#blog` },
-        about: { "@id": PRO_APP_ID },
-        mentions: [{ "@id": CLIENT_APP_ID }, { "@id": PRO_APP_ID }],
+        about: PRO_APP_REF,
+        mentions: [CLIENT_APP_REF, PRO_APP_REF],
         video: { "@id": videoId },
       },
       {
@@ -316,9 +346,9 @@ export function blogPostGraph(a: {
         ...(a.video.tiktokUrl ? { sameAs: [a.video.tiktokUrl] } : {}),
         transcript: a.video.transcript,
         mainEntityOfPage: url,
-        publisher: { "@id": ORG_ID },
-        author: { "@id": ORG_ID },
-        about: { "@id": PRO_APP_ID },
+        publisher: ORG_REF,
+        author: ORG_REF,
+        about: PRO_APP_REF,
         // Moments clés : Google peut les afficher sous la vidéo dans les résultats.
         hasPart: a.video.clips.map((c) => ({
           "@type": "Clip",
