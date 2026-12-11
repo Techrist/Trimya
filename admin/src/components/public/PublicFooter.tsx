@@ -3,13 +3,14 @@ import { Mail, MessageCircle } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { Backdrop } from "./Backdrop";
 import { CONTAINER } from "./primitives";
+import { SOCIALS } from "./social";
 import { path, type Locale, type RouteKey } from "@/i18n/routes";
 
 /** Footer global trimya.app : produit, entreprise, légal, contact. */
 
 const COPY = {
-  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", blog: "Blog", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés." },
-  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", blog: "Blog", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved." },
+  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", blog: "Blog", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés.", follow: "Suis-nous", on: "sur" },
+  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", blog: "Blog", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved.", follow: "Follow us", on: "on" },
 };
 
 function columns(locale: Locale) {
@@ -48,6 +49,25 @@ export function PublicFooter({ locale }: { locale: Locale }) {
                 {t.motto}
               </p>
               <p className="mt-3 text-sm text-on-ink-muted">{t.city}</p>
+              <div className="mt-6">
+                <p className="text-sm font-semibold text-sun">{t.follow}</p>
+                <ul className="mt-3 flex gap-3">
+                  {SOCIALS.map(({ name, href, Icon }) => (
+                    <li key={name}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Trimya ${t.on} ${name}`}
+                        title={`@trimya.app ${t.on} ${name}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-on-ink transition-colors hover:bg-white hover:text-ink"
+                      >
+                        <Icon className="h-5 w-5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             {columns(locale).map((col) => (

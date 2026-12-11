@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Clock } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Clock } from "lucide-react";
 import { CONTAINER, CTABand, FaqList } from "@/components/public/primitives";
 import { SeekableVideo } from "@/components/public/SeekableVideo";
+import { TikTokIcon } from "@/components/public/social";
 import { path, type Locale } from "@/i18n/routes";
 import { BLOG_POSTS, formatDate } from "@/lib/blog";
 import { JsonLd, blogPostGraph, breadcrumbList, faqPage } from "@/lib/jsonld";
@@ -29,6 +30,7 @@ const FR = {
   minutes: "min de lecture",
   intro:
     "Avec Trimya, la carte de fidélité du salon tient dans le téléphone du client. Après la coupe, le coiffeur scanne son QR code avec l'app Trimya Pro, indique qui a fait la coupe et à quel prix, puis valide. À la 4ᵉ coupe payée, la 5ᵉ est offerte automatiquement. Voici le geste complet, en vidéo puis pas à pas.",
+  tiktok: "Voir sur TikTok",
   videoCaption: "Vidéo de 25 secondes, avec les vraies captures de l'app. Sous-titres disponibles.",
   summaryTitle: "En bref",
   summary: [
@@ -97,6 +99,7 @@ const EN: typeof FR = {
   minutes: "min read",
   intro:
     "With Trimya, the salon's loyalty card lives on the client's phone. After the haircut, the barber scans their QR code with the Trimya Pro app, picks who did the cut and at what price, then confirms. After 4 paid cuts, the 5th is free, automatically. Here is the whole flow, on video and then step by step.",
+  tiktok: "Watch on TikTok",
   videoCaption: "25-second video with real app screens. Voice-over in French, English subtitles available.",
   summaryTitle: "In short",
   summary: [
@@ -335,6 +338,20 @@ export function ScanQrArticleView({ locale }: { locale: Locale }) {
               <figcaption className="mx-auto mt-3 max-w-[22rem] text-center text-xs text-text-dim">
                 {t.videoCaption}
               </figcaption>
+              {VIDEO.tiktokUrl ? (
+                <p className="mt-4 text-center">
+                  <a
+                    href={VIDEO.tiktokUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink-soft"
+                  >
+                    <TikTokIcon className="h-4 w-4" />
+                    {t.tiktok}
+                    <ArrowUpRight aria-hidden className="h-4 w-4" />
+                  </a>
+                </p>
+              ) : null}
             </figure>
           </aside>
         </div>

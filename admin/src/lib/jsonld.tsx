@@ -1,7 +1,7 @@
 import { plansFor } from "./site-plans";
 import { path, type Locale } from "@/i18n/routes";
 import type { FaqItem } from "./faq";
-import type { BlogVideo } from "./blog";
+import { TIKTOK_PROFILE, type BlogVideo } from "./blog";
 
 /**
  * Données structurées schema.org (JSON-LD) du site public.
@@ -152,6 +152,7 @@ export function siteGraph(locale: Locale = "fr") {
         name: "Trimya",
         url: SITE_URL,
         logo: `${SITE_URL}/logo-mark.png`,
+        sameAs: [TIKTOK_PROFILE],
         email: "contact@trimya.app",
         telephone: "+237692979345",
         description: t.org,
@@ -312,6 +313,7 @@ export function blogPostGraph(a: {
         encodingFormat: "video/mp4",
         inLanguage: a.video.language,
         isFamilyFriendly: true,
+        ...(a.video.tiktokUrl ? { sameAs: [a.video.tiktokUrl] } : {}),
         transcript: a.video.transcript,
         mainEntityOfPage: url,
         publisher: { "@id": ORG_ID },

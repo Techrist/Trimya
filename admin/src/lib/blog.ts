@@ -31,9 +31,14 @@ export interface BlogVideo {
   description: Record<Locale, string>;
   /** Transcription de la voix off (dans la langue de la vidéo). */
   transcript: string;
+  /** Publication de la même vidéo sur TikTok (adresse sans paramètres de suivi). */
+  tiktokUrl?: string;
   /** Moments clés (Clip), en secondes. */
   clips: { start: number; end: number; name: Record<Locale, string> }[];
 }
+
+/** Compte TikTok officiel de Trimya. */
+export const TIKTOK_PROFILE = "https://www.tiktok.com/@trimya.app";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
@@ -46,6 +51,7 @@ export const BLOG_POSTS: BlogPost[] = [
       width: 720,
       height: 1280,
       language: "fr",
+      tiktokUrl: "https://www.tiktok.com/@trimya.app/video/7718041670624840961",
       title: {
         fr: "Démo Trimya Pro : scanner le QR code d'un client après sa coupe",
         en: "Trimya Pro demo: scanning a client's QR code after a haircut",
