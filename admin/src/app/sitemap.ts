@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { LOCALES, ROUTE_KEYS, path, type RouteKey } from "@/i18n/routes";
+import { LOCALES, ROUTE_KEYS, path, type Locale, type RouteKey } from "@/i18n/routes";
+import { BLOG_POSTS } from "@/lib/blog";
 
 const BASE = "https://www.trimya.app";
 
@@ -15,9 +16,35 @@ const SETTINGS: Record<RouteKey, { changeFrequency: "weekly" | "monthly" | "year
   privacy: { changeFrequency: "yearly", priority: 0.3 },
   terms: { changeFrequency: "yearly", priority: 0.3 },
   proTerms: { changeFrequency: "yearly", priority: 0.3 },
+  blog: { changeFrequency: "weekly", priority: 0.6 },
+  blogScanQr: { changeFrequency: "yearly", priority: 0.6 },
 };
 
 const url = (p: string) => (p === "/" ? BASE : `${BASE}${p}`);
+
+/** Sitemap vidéo (balises video:video) pour les articles qui ont une vidéo. */
+function videosFor(key: RouteKey, locale: Locale) {
+  const post = BLOG_POSTS.find((p) => p.key === key);
+  const v = post?.video;
+  if (!post || !v) return {};
+  return {
+    lastModified: post.published,
+    videos: [
+      {
+        title: v.title[locale],
+        description: v.description[locale],
+        thumbnail_loc: url(post.cover),
+        content_loc: url(v.src),
+        duration: v.seconds,
+        publication_date: post.published,
+        family_friendly: "yes" as const,
+        requires_subscription: "no" as const,
+        live: "no" as const,
+        uploader: { info: BASE, content: "Trimya" },
+      },
+    ],
+  };
+}
 
 /**
  * /sitemap.xml : chaque page dans chaque langue, avec ses équivalents. Pas de
@@ -28,6 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     LOCALES.map((locale) => ({
       url: url(path(key, locale)),
       ...SETTINGS[key],
+      ...videosFor(key, locale),
       alternates: {
         languages: {
           fr: url(path(key, "fr")),

@@ -87,6 +87,26 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
     fr: { title: "CGU Client", description: "Conditions Générales d'Utilisation de l'application Trimya." },
     en: { title: "Client Terms of Use", description: "Terms of Use of the Trimya application." },
   },
+  blog: {
+    fr: {
+      title: "Blog : fidélité et gestion de salon de coiffure",
+      description: "Conseils, guides et nouveautés Trimya pour les salons de coiffure et barbiers : fidéliser ses clients, gérer son salon et utiliser la carte de fidélité QR code.",
+    },
+    en: {
+      title: "Blog: loyalty and salon management",
+      description: "Tips, guides and Trimya news for barbershops and hair salons: keeping clients coming back, running your salon and using the QR code loyalty card.",
+    },
+  },
+  blogScanQr: {
+    fr: {
+      title: "Scanner le QR code d'un client après sa coupe, en 4 étapes",
+      description: "Guide vidéo : comment le coiffeur scanne le QR code du client avec Trimya Pro, choisit le coiffeur, valide la coupe et débloque la 5ᵉ coupe offerte.",
+    },
+    en: {
+      title: "Scanning a client's QR code after a haircut, in 4 steps",
+      description: "Video guide: how the barber scans the client's QR code with Trimya Pro, picks the barber, records the haircut and unlocks the free 5th cut.",
+    },
+  },
   proTerms: {
     fr: { title: "CGU Pro", description: "Conditions Générales d'Utilisation de Trimya Pro pour les salons et les chaînes." },
     en: { title: "Pro Terms of Use", description: "Terms of Use of Trimya Pro for salons and salon chains." },

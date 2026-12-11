@@ -43,10 +43,12 @@ ${plans}
 - [Tarifs](${SITE}/tarifs) : détail des 5 plans.
 - [Questions fréquentes](${SITE}/faq) : réponses détaillées.
 - [Contact](${SITE}/contact) : demande de démo ou d'activation.
+- [Blog](${SITE}/blog) : guides et conseils pour les salons.
+- [Scanner le QR code d'un client après sa coupe](${SITE}/blog/scanner-qr-code-client-fidelite-coiffeur) : guide vidéo en 4 étapes (scan, choix du coiffeur, prix, validation ; 4 coupes payées = la 5ᵉ offerte ; QR code valable 60 secondes).
 
 ## Version anglaise
 
-- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact)
+- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact), [Blog](${SITE}/en/blog), [Scanning a client's QR code](${SITE}/en/blog/scan-client-qr-code-barber-loyalty)
 
 ## Légal
 

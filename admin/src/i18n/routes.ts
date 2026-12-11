@@ -19,6 +19,11 @@ export const ROUTES = {
   privacy: { fr: "/privacy", en: "/en/privacy-policy" },
   terms: { fr: "/cgu", en: "/en/terms" },
   proTerms: { fr: "/cgu-pro", en: "/en/pro-terms" },
+  blog: { fr: "/blog", en: "/en/blog" },
+  blogScanQr: {
+    fr: "/blog/scanner-qr-code-client-fidelite-coiffeur",
+    en: "/en/blog/scan-client-qr-code-barber-loyalty",
+  },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type RouteKey = keyof typeof ROUTES;

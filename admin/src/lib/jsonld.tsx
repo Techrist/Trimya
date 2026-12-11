@@ -1,6 +1,7 @@
 import { plansFor } from "./site-plans";
 import { path, type Locale } from "@/i18n/routes";
 import type { FaqItem } from "./faq";
+import type { BlogVideo } from "./blog";
 
 /**
  * Données structurées schema.org (JSON-LD) du site public.
@@ -220,6 +221,127 @@ export function siteGraph(locale: Locale = "fr") {
         featureList: t.proFeatures,
         offers: planOffers(locale),
         publisher: { "@id": ORG_ID },
+      },
+    ],
+  };
+}
+
+// ─── Blog ───────────────────────────────────────────────────
+
+/** Page d'index du blog : le Blog et la liste de ses articles. */
+export function blogIndex(
+  posts: { url: string; title: string; excerpt: string; published: string; image: string }[],
+  locale: Locale,
+  name: string,
+) {
+  const url = `${SITE_URL}${path("blog", locale)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${url}#blog`,
+    url,
+    name,
+    inLanguage: locale,
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": WEBSITE_ID },
+    blogPost: posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      description: p.excerpt,
+      url: `${SITE_URL}${p.url}`,
+      datePublished: p.published,
+      image: `${SITE_URL}${p.image}`,
+      author: { "@id": ORG_ID },
+    })),
+  };
+}
+
+/**
+ * Article de blog avec vidéo et étapes : BlogPosting, VideoObject (avec la
+ * transcription de la voix off) et HowTo, reliés à Trimya Pro.
+ */
+export function blogPostGraph(a: {
+  locale: Locale;
+  url: string;
+  title: string;
+  description: string;
+  published: string;
+  image: string;
+  keywords: string[];
+  wordCount: number;
+  video: BlogVideo;
+  howTo: { name: string; totalTime: string; steps: { name: string; text: string; image?: string }[] };
+}) {
+  const url = `${SITE_URL}${a.url}`;
+  const abs = (p: string) => `${SITE_URL}${p}`;
+  const videoId = `${url}#video`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        mainEntityOfPage: url,
+        url,
+        headline: a.title,
+        description: a.description,
+        inLanguage: a.locale,
+        datePublished: a.published,
+        dateModified: a.published,
+        image: abs(a.image),
+        keywords: a.keywords.join(", "),
+        wordCount: a.wordCount,
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
+        isPartOf: { "@id": `${SITE_URL}${path("blog", a.locale)}#blog` },
+        about: { "@id": PRO_APP_ID },
+        mentions: [{ "@id": CLIENT_APP_ID }, { "@id": PRO_APP_ID }],
+        video: { "@id": videoId },
+      },
+      {
+        "@type": "VideoObject",
+        "@id": videoId,
+        name: a.video.title[a.locale],
+        description: a.video.description[a.locale],
+        thumbnailUrl: [abs(a.image)],
+        contentUrl: abs(a.video.src),
+        uploadDate: a.published,
+        duration: `PT${a.video.seconds}S`,
+        width: a.video.width,
+        height: a.video.height,
+        encodingFormat: "video/mp4",
+        inLanguage: a.video.language,
+        isFamilyFriendly: true,
+        transcript: a.video.transcript,
+        mainEntityOfPage: url,
+        publisher: { "@id": ORG_ID },
+        author: { "@id": ORG_ID },
+        about: { "@id": PRO_APP_ID },
+        // Moments clés : Google peut les afficher sous la vidéo dans les résultats.
+        hasPart: a.video.clips.map((c) => ({
+          "@type": "Clip",
+          name: c.name[a.locale],
+          startOffset: c.start,
+          endOffset: c.end,
+          url: `${url}?t=${c.start}`,
+        })),
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${url}#howto`,
+        name: a.howTo.name,
+        inLanguage: a.locale,
+        totalTime: a.howTo.totalTime,
+        tool: [{ "@type": "HowToTool", name: "Trimya Pro" }],
+        video: { "@id": videoId },
+        step: a.howTo.steps.map((s, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: s.name,
+          text: s.text,
+          url: `${url}#etape-${i + 1}`,
+          ...(s.image ? { image: abs(s.image) } : {}),
+        })),
       },
     ],
   };
