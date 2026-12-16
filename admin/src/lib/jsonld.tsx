@@ -300,12 +300,18 @@ export function blogPostGraph(a: {
   image: string;
   keywords: string[];
   wordCount: number;
-  video: BlogVideo;
-  howTo: { name: string; totalTime: string; steps: { name: string; text: string; image?: string }[] };
+  /** Vidéo de l'article (VideoObject). Absente pour un article sans vidéo. */
+  video?: BlogVideo;
+  /** Étapes pas à pas (HowTo). Absent pour un article qui n'est pas un tutoriel. */
+  howTo?: { name: string; totalTime: string; steps: { name: string; text: string; image?: string }[] };
+  /** Applications citées par l'article (Trimya Pro par défaut). */
+  about?: "pro" | "client";
 }) {
   const url = `${SITE_URL}${a.url}`;
   const abs = (p: string) => `${SITE_URL}${p}`;
   const videoId = `${url}#video`;
+  const video = a.video;
+  const howTo = a.howTo;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -325,56 +331,64 @@ export function blogPostGraph(a: {
         author: ORG_REF,
         publisher: ORG_REF,
         isPartOf: { "@id": `${SITE_URL}${path("blog", a.locale)}#blog` },
-        about: PRO_APP_REF,
+        about: a.about === "client" ? CLIENT_APP_REF : PRO_APP_REF,
         mentions: [CLIENT_APP_REF, PRO_APP_REF],
-        video: { "@id": videoId },
+        ...(video ? { video: { "@id": videoId } } : {}),
       },
-      {
-        "@type": "VideoObject",
-        "@id": videoId,
-        name: a.video.title[a.locale],
-        description: a.video.description[a.locale],
-        thumbnailUrl: [abs(a.image)],
-        contentUrl: abs(a.video.src),
-        uploadDate: a.published,
-        duration: `PT${a.video.seconds}S`,
-        width: a.video.width,
-        height: a.video.height,
-        encodingFormat: "video/mp4",
-        inLanguage: a.video.language,
-        isFamilyFriendly: true,
-        ...(a.video.tiktokUrl ? { sameAs: [a.video.tiktokUrl] } : {}),
-        transcript: a.video.transcript,
-        mainEntityOfPage: url,
-        publisher: ORG_REF,
-        author: ORG_REF,
-        about: PRO_APP_REF,
-        // Moments clés : Google peut les afficher sous la vidéo dans les résultats.
-        hasPart: a.video.clips.map((c) => ({
-          "@type": "Clip",
-          name: c.name[a.locale],
-          startOffset: c.start,
-          endOffset: c.end,
-          url: `${url}?t=${c.start}`,
-        })),
-      },
-      {
-        "@type": "HowTo",
-        "@id": `${url}#howto`,
-        name: a.howTo.name,
-        inLanguage: a.locale,
-        totalTime: a.howTo.totalTime,
-        tool: [{ "@type": "HowToTool", name: "Trimya Pro" }],
-        video: { "@id": videoId },
-        step: a.howTo.steps.map((s, i) => ({
-          "@type": "HowToStep",
-          position: i + 1,
-          name: s.name,
-          text: s.text,
-          url: `${url}#etape-${i + 1}`,
-          ...(s.image ? { image: abs(s.image) } : {}),
-        })),
-      },
+      ...(video
+        ? [
+            {
+              "@type": "VideoObject",
+              "@id": videoId,
+              name: video.title[a.locale],
+              description: video.description[a.locale],
+              thumbnailUrl: [abs(a.image)],
+              contentUrl: abs(video.src),
+              uploadDate: a.published,
+              duration: `PT${video.seconds}S`,
+              width: video.width,
+              height: video.height,
+              encodingFormat: "video/mp4",
+              inLanguage: video.language,
+              isFamilyFriendly: true,
+              ...(video.tiktokUrl ? { sameAs: [video.tiktokUrl] } : {}),
+              transcript: video.transcript,
+              mainEntityOfPage: url,
+              publisher: ORG_REF,
+              author: ORG_REF,
+              about: PRO_APP_REF,
+              // Moments clés : Google peut les afficher sous la vidéo dans les résultats.
+              hasPart: video.clips.map((c) => ({
+                "@type": "Clip",
+                name: c.name[a.locale],
+                startOffset: c.start,
+                endOffset: c.end,
+                url: `${url}?t=${c.start}`,
+              })),
+            },
+          ]
+        : []),
+      ...(howTo
+        ? [
+            {
+              "@type": "HowTo",
+              "@id": `${url}#howto`,
+              name: howTo.name,
+              inLanguage: a.locale,
+              totalTime: howTo.totalTime,
+              tool: [{ "@type": "HowToTool", name: "Trimya Pro" }],
+              ...(video ? { video: { "@id": videoId } } : {}),
+              step: howTo.steps.map((st, i) => ({
+                "@type": "HowToStep",
+                position: i + 1,
+                name: st.name,
+                text: st.text,
+                url: `${url}#etape-${i + 1}`,
+                ...(st.image ? { image: abs(st.image) } : {}),
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }

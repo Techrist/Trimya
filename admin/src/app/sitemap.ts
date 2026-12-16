@@ -18,6 +18,7 @@ const SETTINGS: Record<RouteKey, { changeFrequency: "weekly" | "monthly" | "year
   proTerms: { changeFrequency: "yearly", priority: 0.3 },
   blog: { changeFrequency: "weekly", priority: 0.6 },
   blogScanQr: { changeFrequency: "yearly", priority: 0.6 },
+  blogSoftwareCost: { changeFrequency: "yearly", priority: 0.6 },
 };
 
 const url = (p: string) => (p === "/" ? BASE : `${BASE}${p}`);

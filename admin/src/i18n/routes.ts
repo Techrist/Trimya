@@ -24,6 +24,10 @@ export const ROUTES = {
     fr: "/blog/scanner-qr-code-client-fidelite-coiffeur",
     en: "/en/blog/scan-client-qr-code-barber-loyalty",
   },
+  blogSoftwareCost: {
+    fr: "/blog/cout-logiciel-gestion-salon-coiffure-fcfa",
+    en: "/en/blog/hair-salon-software-cost-fcfa",
+  },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type RouteKey = keyof typeof ROUTES;

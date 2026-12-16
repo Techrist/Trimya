@@ -42,6 +42,27 @@ export const TIKTOK_PROFILE = "https://www.tiktok.com/@trimya.app";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    key: "blogSoftwareCost",
+    published: "2026-12-16T10:00:00+01:00",
+    cover: "/images/salon.webp",
+    copy: {
+      fr: {
+        tag: "Guide",
+        title: "Logiciel de salon de coiffure : quel prix en FCFA ?",
+        excerpt:
+          "Ce qui fait varier le prix d'un logiciel de gestion de salon, les trois familles de solutions, les tarifs de Trimya en FCFA et un calcul simple pour savoir si l'abonnement est rentable.",
+        readingMinutes: 5,
+      },
+      en: {
+        tag: "Guide",
+        title: "Hair salon software: how much does it cost in FCFA?",
+        excerpt:
+          "What sets the price of salon management software, the three families of tools, Trimya's rates in FCFA and a simple calculation to see if a subscription pays for itself.",
+        readingMinutes: 5,
+      },
+    },
+  },
+  {
     key: "blogScanQr",
     published: "2026-12-11T10:00:00+01:00",
     cover: "/blog/scanner-qr-code-fidelite.jpg",

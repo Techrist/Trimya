@@ -107,6 +107,16 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
       description: "Video guide: how the barber scans the client's QR code with Trimya Pro, picks the barber, records the haircut and unlocks the free 5th cut.",
     },
   },
+  blogSoftwareCost: {
+    fr: {
+      title: "Logiciel de salon de coiffure : quel prix en FCFA ?",
+      description: "Combien coûte un logiciel de gestion de salon de coiffure en FCFA ? Ce qui fait le prix, les 3 familles de solutions, les tarifs de Trimya et un calcul de rentabilité.",
+    },
+    en: {
+      title: "Hair salon software: how much does it cost in FCFA?",
+      description: "How much does hair salon management software cost in FCFA? What sets the price, the 3 families of tools, Trimya's rates and a simple payback calculation.",
+    },
+  },
   proTerms: {
     fr: { title: "CGU Pro", description: "Conditions Générales d'Utilisation de Trimya Pro pour les salons et les chaînes." },
     en: { title: "Pro Terms of Use", description: "Terms of Use of Trimya Pro for salons and salon chains." },
