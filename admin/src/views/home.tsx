@@ -8,6 +8,7 @@ import {
   CheckList,
   CONTAINER,
   CTABand,
+  FaqList,
   HERO_BAND,
   HERO_GUTTER,
   HERO_INNER,
@@ -22,7 +23,9 @@ import {
   Toast,
 } from "@/components/public/visuals";
 import { path, type Locale } from "@/i18n/routes";
-import { JsonLd, siteGraph } from "@/lib/jsonld";
+import { FAQ } from "@/lib/faq";
+import { FAQ_EN } from "@/lib/faq-en";
+import { JsonLd, faqPage, siteGraph } from "@/lib/jsonld";
 import { cn } from "@/lib/cn";
 
 const FR = {
@@ -31,21 +34,21 @@ const FR = {
   start: "Démarrer gratuitement",
   seePricing: "Voir les tarifs",
   toast: { title: "Coupe offerte débloquée", text: "Salon Kevin · à l'instant" },
-  appsTitle: "Deux applications, un seul écosystème",
+  appsTitle: "Application de fidélité pour coiffeurs : deux applications, un seul écosystème",
   appsForClients: " pour les clients, ",
   appsRest: "pour les salons de coiffure et les chaînes. Elles s'ouvrent directement dans le navigateur et s'installent sur l'écran d'accueil. Le compteur de fidélité circule entre les deux en temps réel.",
   appsSoon: "Versions App Store et Google Play bientôt disponibles.",
   open: "Ouvrir",
   clientApp: "Pour les clients, gratuit",
   proApp: "Pour les salons et les chaînes",
-  stepsTitle: "Trois secondes, trois étapes",
+  stepsTitle: "Comment fonctionne la carte de fidélité du salon : trois secondes, trois étapes",
   stepsIntro: "Tout est conçu pour ne PAS interrompre la vraie vie du salon.",
   steps: [
     { title: "Le client présente son QR", description: "Inscription par email en 30 secondes. Son code QR est dans sa poche, jamais perdu, jamais mouillé." },
     { title: "Le salon scanne", description: "Un tap sur la tablette du salon. Le compteur monte automatiquement, sans saisie manuelle." },
     { title: "La récompense tombe", description: "Au seuil défini par le salon (4, 5 ou plus), la prochaine coupe est offerte. Notification automatique au client." },
   ],
-  personasTitle: "Une plateforme, trois utilisateurs",
+  personasTitle: "Une carte de fidélité digitale pour le client, le salon et le propriétaire",
   personasIntro: "Chacun a son app et son expérience taillée sur mesure.",
   more: "En savoir plus",
   personas: [
@@ -84,6 +87,9 @@ const FR = {
     { title: "Évolutif", text: "Du salon individuel à la chaîne, sans limite de salons avec Entreprise Pro : la plateforme grandit avec ton activité." },
     { title: "Sans engagement", text: "Aucun contrat d'engagement, aucun frais caché. Tu paies au mois, tu arrêtes quand tu veux." },
   ],
+  faqTitle: "Questions fréquentes sur la carte de fidélité coiffeur",
+  faqIntro: "Les réponses aux questions que les gérants de salon posent le plus souvent.",
+  faqAll: "Voir toutes les questions",
   cta: { title: "Prêt à remplacer ta carte papier ?", text: "Démo gratuite de 14 jours · Activation sous 24h · Aucun engagement.", demo: "Démarrer la démo" },
 };
 
@@ -93,21 +99,21 @@ const EN: typeof FR = {
   start: "Get started free",
   seePricing: "See pricing",
   toast: { title: "Free haircut unlocked", text: "Salon Kevin · just now" },
-  appsTitle: "Two apps, one ecosystem",
+  appsTitle: "Barber loyalty app: two apps, one ecosystem",
   appsForClients: " for clients, ",
   appsRest: "for hair salons and chains. They open straight in the browser and install on the home screen. The loyalty counter moves between the two in real time.",
   appsSoon: "App Store and Google Play versions coming soon.",
   open: "Open",
   clientApp: "For clients, free",
   proApp: "For salons and chains",
-  stepsTitle: "Three seconds, three steps",
+  stepsTitle: "How the salon loyalty card works: three seconds, three steps",
   stepsIntro: "Everything is designed so it NEVER interrupts real life at the salon.",
   steps: [
     { title: "The client shows their QR", description: "Email sign-up in 30 seconds. The QR code lives in their pocket, never lost, never soggy." },
     { title: "The salon scans", description: "One tap on the salon tablet. The counter goes up automatically, with nothing to type." },
     { title: "The reward lands", description: "At the threshold set by the salon (4, 5 or more), the next haircut is free. The client is notified automatically." },
   ],
-  personasTitle: "One platform, three kinds of users",
+  personasTitle: "A digital loyalty card for the client, the salon and the owner",
   personasIntro: "Each one gets their own app and a tailored experience.",
   more: "Learn more",
   personas: [
@@ -146,17 +152,25 @@ const EN: typeof FR = {
     { title: "Built to grow", text: "From a single salon to a chain, with no salon limit on Enterprise Pro: the platform grows with your business." },
     { title: "No commitment", text: "No lock-in contract, no hidden fees. You pay monthly and stop whenever you want." },
   ],
+  faqTitle: "Barber loyalty card: frequently asked questions",
+  faqIntro: "Answers to the questions salon owners ask most often.",
+  faqAll: "See all questions",
   cta: { title: "Ready to replace your paper card?", text: "Free 14-day demo · Activation within 24h · No commitment.", demo: "Start the demo" },
 };
 
 export function HomeView({ locale }: { locale: Locale }) {
   const t = locale === "en" ? EN : FR;
   const pricing = { label: t.seePricing, href: path("pricing", locale) };
+  // Mêmes questions affichées et balisées (FAQPage). Indices de faq.ts / faq-en.ts :
+  // définition, fonctionnement, gratuité client, tarif, essai, installation.
+  const allFaq = locale === "en" ? FAQ_EN : FAQ;
+  const faqItems = [0, 2, 3, 6, 7, 4].map((i) => allFaq[i]);
   return (
     <>
       {/* Données structurées schema.org : organisation, site et les deux
           applications (voir lib/jsonld.tsx). */}
       <JsonLd data={siteGraph(locale)} />
+      <JsonLd data={faqPage(faqItems)} />
 
       {/* HERO */}
       <section className={cn(HERO_BAND, "flex min-h-svh flex-col")}>
@@ -368,6 +382,21 @@ export function HomeView({ locale }: { locale: Locale }) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* QUESTIONS FRÉQUENTES */}
+      <section className={cn(CONTAINER, "pb-20 sm:pb-28")}>
+        <SectionHeading title={t.faqTitle} description={t.faqIntro} />
+        <div className="mt-10 max-w-3xl">
+          <FaqList items={faqItems} headingLevel="h3" />
+          <Link
+            href={path("faq", locale)}
+            className="mt-8 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
+          >
+            {t.faqAll}
+            <ArrowRight aria-hidden className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
