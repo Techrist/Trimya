@@ -121,6 +121,9 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    // Sur le web, un champ a une largeur minimale native : sans cela la devise
+    // (FCFA) est repoussée hors de l'écran.
+    minWidth: 0,
     ...typography.h2,
     color: colors.text,
     backgroundColor: colors.surface,
@@ -131,6 +134,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   currency: {
+    flexShrink: 0,
     ...typography.bodyBold,
     color: colors.textMuted,
   },
