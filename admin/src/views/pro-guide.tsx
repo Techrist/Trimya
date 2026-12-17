@@ -72,7 +72,13 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+/**
+ * Captures de l'app en anglais (public/guide-pro/en/). Les écrans absents de
+ * cette liste (scan, accueil, QR client) n'existent qu'en français.
+ */
+const EN_SHOTS = new Set(["client-fiche-bas", "client-fiche-haut", "clients-liste", "coiffeur-fiche", "coiffeurs-liste", "config-coiffeurs", "config-nouveau-coiffeur", "demandes-domicile", "horaires", "message-rapide", "messages-liste", "offre-nouvelle", "offres-liste", "profil-bas", "profil-equipe-langue", "profil-plan-horaires", "profil-recompense-apercu", "profil", "rdv-liste", "scanner-camera", "statistiques", "stats-par-coiffeur"]);
+
+function BlockView({ block, locale }: { block: Block; locale: Locale }) {
   switch (block.k) {
     case "figs":
       return (
@@ -80,7 +86,7 @@ function BlockView({ block }: { block: Block }) {
           {block.f.map(([file, caption]) => (
             <figure key={file} className="w-44 sm:w-52">
               <Image
-                src={`/guide-pro/${file}.webp`}
+                src={`/guide-pro/${locale === "en" && EN_SHOTS.has(file) ? "en/" : ""}${file}.webp`}
                 alt={caption}
                 width={390}
                 height={844}
@@ -148,7 +154,7 @@ export function ProGuideView({ locale }: { locale: Locale }) {
               </h2>
               <p className="mt-3 leading-relaxed text-text-muted"><Rich text={s.intro} /></p>
               {s.blocks.map((b, j) => (
-                <BlockView key={j} block={b} />
+                <BlockView key={j} block={b} locale={locale} />
               ))}
             </section>
           ))}
