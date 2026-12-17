@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Check, Clock } from "lucide-react";
+import { ArticleAside } from "@/components/public/ArticleAside";
 import { CONTAINER, CTABand, FaqList } from "@/components/public/primitives";
 import { path, type Locale } from "@/i18n/routes";
 import { BLOG_POSTS, formatDate } from "@/lib/blog";
@@ -30,6 +31,7 @@ const FR = {
     "Avant de comparer, demande toujours la devise de facturation et le moyen de paiement : un tarif en euros ou en dollars varie avec le change et peut être difficile à payer sans carte bancaire internationale.",
     "Chez Trimya, un salon peut démarrer gratuitement, et les plans payants vont de 10 000 à 15 000 FCFA par mois pour un salon individuel.",
   ],
+  tocTitle: "Dans cet article",
   summaryTitle: "En bref",
   summary: [
     "Ce qui fait le prix : nombre de coiffeurs, fonctions, nombre de salons, support.",
@@ -110,6 +112,7 @@ const EN: typeof FR = {
     "Before comparing, always ask about the billing currency and the payment method: a price in euros or dollars moves with the exchange rate and can be hard to pay without an international bank card.",
     "With Trimya, a salon can start for free, and paid plans run from 10,000 to 15,000 FCFA a month for a single salon.",
   ],
+  tocTitle: "In this article",
   summaryTitle: "In short",
   summary: [
     "What sets the price: number of barbers, features, number of salons, support.",
@@ -231,7 +234,7 @@ export function SoftwareCostArticleView({ locale }: { locale: Locale }) {
       />
 
       <article className={cn(CONTAINER, "pt-10 sm:pt-14")}>
-        <header className="max-w-3xl">
+        <header className="max-w-4xl">
           <Link
             href={path("blog", locale)}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-muted hover:text-text"
@@ -252,112 +255,128 @@ export function SoftwareCostArticleView({ locale }: { locale: Locale }) {
           </p>
         </header>
 
-        <div className="mt-10 max-w-2xl">
-          <p className="text-lg leading-relaxed sm:text-xl">{t.intro}</p>
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,42rem)_20rem] lg:justify-between lg:gap-16">
+          <div>
+            <p className="text-lg leading-relaxed sm:text-xl">{t.intro}</p>
 
-          <aside className="mt-8 rounded-[1.5rem] border border-border bg-sun-wash p-6">
-            <h2 className="font-display text-lg font-bold">{t.summaryTitle}</h2>
-            <ul className="mt-3 space-y-2">
-              {t.summary.map((s) => (
-                <li key={s} className="flex gap-2.5 text-sm leading-relaxed sm:text-base">
-                  <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary-ink" strokeWidth={3} />
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </aside>
+            <aside className="mt-8 rounded-[1.5rem] border border-border bg-sun-wash p-6">
+              <h2 className="font-display text-lg font-bold">{t.summaryTitle}</h2>
+              <ul className="mt-3 space-y-2">
+                {t.summary.map((s) => (
+                  <li key={s} className="flex gap-2.5 text-sm leading-relaxed sm:text-base">
+                    <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary-ink" strokeWidth={3} />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </aside>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.verdictTitle}</h2>
-            <ol className="mt-5 list-decimal space-y-3 pl-6 text-base leading-relaxed text-text-muted sm:text-lg">
-              {t.verdict.map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ol>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="verdict">
+              <h2 className={H2}>{t.verdictTitle}</h2>
+              <ol className="mt-5 list-decimal space-y-3 pl-6 text-base leading-relaxed text-text-muted sm:text-lg">
+                {t.verdict.map((v) => (
+                  <li key={v}>{v}</li>
+                ))}
+              </ol>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.factorsTitle}</h2>
-            <p className={P}>{t.factorsIntro}</p>
-            <ul className="mt-5 space-y-5">
-              {t.factors.map((f) => (
-                <li key={f.title}>
-                  <h3 className="font-display text-lg font-bold">{f.title}</h3>
-                  <p className="mt-1 leading-relaxed text-text-muted">{f.text}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="prix">
+              <h2 className={H2}>{t.factorsTitle}</h2>
+              <p className={P}>{t.factorsIntro}</p>
+              <ul className="mt-5 space-y-5">
+                {t.factors.map((f) => (
+                  <li key={f.title}>
+                    <h3 className="font-display text-lg font-bold">{f.title}</h3>
+                    <p className="mt-1 leading-relaxed text-text-muted">{f.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.familiesTitle}</h2>
-            <div className="mt-5 space-y-6">
-              {t.families.map((f, i) => (
-                <div key={f.title}>
-                  <h3 className="font-display text-xl font-bold tracking-tight">
-                    {i + 1}. {f.title}
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-text-muted">{f.text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="mt-12">
-            <h2 className={H2}>{t.trimyaTitle}</h2>
-            <p className={P}>{t.trimyaIntro}</p>
-            <ul className="mt-6 divide-y divide-border rounded-[1.5rem] border border-border bg-surface">
-              {plans.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
-                  <div>
-                    <p className="font-semibold">{p.name}</p>
-                    <p className="text-sm text-text-muted">{p.audience}</p>
+            <section className="mt-12 scroll-mt-28" id="familles">
+              <h2 className={H2}>{t.familiesTitle}</h2>
+              <div className="mt-5 space-y-6">
+                {t.families.map((f, i) => (
+                  <div key={f.title}>
+                    <h3 className="font-display text-xl font-bold tracking-tight">
+                      {i + 1}. {f.title}
+                    </h3>
+                    <p className="mt-2 leading-relaxed text-text-muted">{f.text}</p>
                   </div>
-                  <p className="font-display text-lg font-bold">
-                    {formatPrice(p.price, locale)}
-                    {p.price > 0 ? (
-                      <span className="ml-1.5 text-sm font-normal text-text-muted">{t.perMonth}</span>
-                    ) : null}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm">
-              <Link href={path("pricing", locale)} className="font-semibold underline underline-offset-4">
-                {t.planCta}
-              </Link>
-            </p>
-          </section>
+                ))}
+              </div>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.calcTitle}</h2>
-            <p className={P}>{t.calcIntro}</p>
-            <ul className="mt-5 space-y-2">
-              {calc.map((r) => (
-                <li key={r.name} className="flex gap-3 text-base leading-relaxed sm:text-lg">
-                  <Check aria-hidden className="mt-1.5 h-4 w-4 shrink-0 text-success" strokeWidth={3} />
-                  <span>
-                    <strong>{r.name}</strong> ({formatPrice(r.price, locale)}) : {r.cuts} {t.calcCuts}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm leading-relaxed text-text-dim">{t.calcNote}</p>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="tarifs-trimya">
+              <h2 className={H2}>{t.trimyaTitle}</h2>
+              <p className={P}>{t.trimyaIntro}</p>
+              <ul className="mt-6 divide-y divide-border rounded-[1.5rem] border border-border bg-surface">
+                {plans.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
+                    <div>
+                      <p className="font-semibold">{p.name}</p>
+                      <p className="text-sm text-text-muted">{p.audience}</p>
+                    </div>
+                    <p className="font-display text-lg font-bold">
+                      {formatPrice(p.price, locale)}
+                      {p.price > 0 ? (
+                        <span className="ml-1.5 text-sm font-normal text-text-muted">{t.perMonth}</span>
+                      ) : null}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm">
+                <Link href={path("pricing", locale)} className="font-semibold underline underline-offset-4">
+                  {t.planCta}
+                </Link>
+              </p>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.checklistTitle}</h2>
-            <ol className="mt-5 list-decimal space-y-3 pl-6 text-base leading-relaxed text-text-muted sm:text-lg">
-              {t.checklist.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ol>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="rentabilite">
+              <h2 className={H2}>{t.calcTitle}</h2>
+              <p className={P}>{t.calcIntro}</p>
+              <ul className="mt-5 space-y-2">
+                {calc.map((r) => (
+                  <li key={r.name} className="flex gap-3 text-base leading-relaxed sm:text-lg">
+                    <Check aria-hidden className="mt-1.5 h-4 w-4 shrink-0 text-success" strokeWidth={3} />
+                    <span>
+                      <strong>{r.name}</strong> ({formatPrice(r.price, locale)}) : {r.cuts} {t.calcCuts}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm leading-relaxed text-text-dim">{t.calcNote}</p>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={cn(H2, "mb-6")}>{t.faqTitle}</h2>
-            <FaqList items={t.faq} headingLevel="h3" />
-          </section>
+            <section className="mt-12 scroll-mt-28" id="questions">
+              <h2 className={H2}>{t.checklistTitle}</h2>
+              <ol className="mt-5 list-decimal space-y-3 pl-6 text-base leading-relaxed text-text-muted sm:text-lg">
+                {t.checklist.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="mt-12 scroll-mt-28" id="faq">
+              <h2 className={cn(H2, "mb-6")}>{t.faqTitle}</h2>
+              <FaqList items={t.faq} headingLevel="h3" />
+            </section>
+          </div>
+
+          <ArticleAside
+            tocTitle={t.tocTitle}
+            items={[
+              { id: "verdict", label: t.verdictTitle },
+              { id: "prix", label: t.factorsTitle },
+              { id: "familles", label: t.familiesTitle },
+              { id: "tarifs-trimya", label: t.trimyaTitle },
+              { id: "rentabilite", label: t.calcTitle },
+              { id: "questions", label: t.checklistTitle },
+              { id: "faq", label: t.faqTitle },
+            ]}
+            cta={{ title: t.cta.title, text: t.cta.text, label: t.cta.demo, href: path("contact", locale) }}
+          />
         </div>
       </article>
 

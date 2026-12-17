@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Check, Clock } from "lucide-react";
+import { ArticleAside } from "@/components/public/ArticleAside";
 import { CONTAINER, CTABand, FaqList } from "@/components/public/primitives";
 import { path, type Locale } from "@/i18n/routes";
 import { BLOG_POSTS, formatDate } from "@/lib/blog";
@@ -21,6 +22,7 @@ const FR = {
   minutes: "min de lecture",
   intro:
     "Tu as déjà perdu ta carte de fidélité du coiffeur, ou découvert qu'elle était restée dans le pantalon de la veille ? Avec Trimya, la carte vit dans ton téléphone : ton coiffeur scanne ton QR code, le compteur monte, et ta coupe offerte arrive toute seule. Voici les six avantages concrets pour toi, le client.",
+  tocTitle: "Dans cet article",
   summaryTitle: "En bref",
   summary: [
     "Ta carte est un QR code dans ton téléphone : impossible de l'oublier à la maison.",
@@ -92,6 +94,7 @@ const EN: typeof FR = {
   minutes: "min read",
   intro:
     "Ever lost your barber's loyalty card, or found it still in yesterday's trousers? With Trimya, the card lives on your phone: your barber scans your QR code, the counter goes up, and your free haircut arrives by itself. Here are the six concrete benefits for you, the client.",
+  tocTitle: "In this article",
   summaryTitle: "In short",
   summary: [
     "Your card is a QR code on your phone: you can't leave it at home.",
@@ -206,7 +209,7 @@ export function ClientBenefitsArticleView({ locale }: { locale: Locale }) {
       />
 
       <article className={cn(CONTAINER, "pt-10 sm:pt-14")}>
-        <header className="max-w-3xl">
+        <header className="max-w-4xl">
           <Link
             href={path("blog", locale)}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-muted hover:text-text"
@@ -227,69 +230,83 @@ export function ClientBenefitsArticleView({ locale }: { locale: Locale }) {
           </p>
         </header>
 
-        <div className="mt-10 max-w-2xl">
-          <p className="text-lg leading-relaxed sm:text-xl">{t.intro}</p>
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,42rem)_20rem] lg:justify-between lg:gap-16">
+          <div>
+            <p className="text-lg leading-relaxed sm:text-xl">{t.intro}</p>
 
-          <aside className="mt-8 rounded-[1.5rem] border border-border bg-sun-wash p-6">
-            <h2 className="font-display text-lg font-bold">{t.summaryTitle}</h2>
-            <ul className="mt-3 space-y-2">
-              {t.summary.map((s) => (
-                <li key={s} className="flex gap-2.5 text-sm leading-relaxed sm:text-base">
-                  <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary-ink" strokeWidth={3} />
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </aside>
+            <aside className="mt-8 rounded-[1.5rem] border border-border bg-sun-wash p-6">
+              <h2 className="font-display text-lg font-bold">{t.summaryTitle}</h2>
+              <ul className="mt-3 space-y-2">
+                {t.summary.map((s) => (
+                  <li key={s} className="flex gap-2.5 text-sm leading-relaxed sm:text-base">
+                    <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary-ink" strokeWidth={3} />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </aside>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.benefitsTitle}</h2>
-            <ol className="mt-6 space-y-9">
-              {t.benefits.map((b, i) => (
-                <li key={b.title} className="flex gap-4">
-                  <span
-                    aria-hidden
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface font-display text-lg font-bold shadow-soft"
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-xl font-bold tracking-tight">{b.title}</h3>
-                    <p className="mt-2 leading-relaxed text-text-muted">{b.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="avantages">
+              <h2 className={H2}>{t.benefitsTitle}</h2>
+              <ol className="mt-6 space-y-9">
+                {t.benefits.map((b, i) => (
+                  <li key={b.title} className="flex gap-4">
+                    <span
+                      aria-hidden
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface font-display text-lg font-bold shadow-soft"
+                    >
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-xl font-bold tracking-tight">{b.title}</h3>
+                      <p className="mt-2 leading-relaxed text-text-muted">{b.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.extraTitle}</h2>
-            <p className="mt-4 text-base leading-relaxed text-text-muted sm:text-lg">{t.extra}</p>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="domicile">
+              <h2 className={H2}>{t.extraTitle}</h2>
+              <p className="mt-4 text-base leading-relaxed text-text-muted sm:text-lg">{t.extra}</p>
+            </section>
 
-          <section className="mt-12" id="commencer">
-            <h2 className={H2}>{t.howTitle}</h2>
-            <ol className="mt-5 list-decimal space-y-3 pl-6 text-base leading-relaxed text-text-muted sm:text-lg">
-              {t.how.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ol>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="commencer">
+              <h2 className={H2}>{t.howTitle}</h2>
+              <ol className="mt-5 list-decimal space-y-3 pl-6 text-base leading-relaxed text-text-muted sm:text-lg">
+                {t.how.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ol>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={H2}>{t.askTitle}</h2>
-            <p className="mt-4 text-base leading-relaxed text-text-muted sm:text-lg">{t.ask}</p>
-            <p className="mt-3 text-sm">
-              <Link href={path("salons", locale)} className="font-semibold underline underline-offset-4">
-                {locale === "en" ? "Trimya for salons" : "Trimya pour les salons"}
-              </Link>
-            </p>
-          </section>
+            <section className="mt-12 scroll-mt-28" id="salon-sans-trimya">
+              <h2 className={H2}>{t.askTitle}</h2>
+              <p className="mt-4 text-base leading-relaxed text-text-muted sm:text-lg">{t.ask}</p>
+              <p className="mt-3 text-sm">
+                <Link href={path("salons", locale)} className="font-semibold underline underline-offset-4">
+                  {locale === "en" ? "Trimya for salons" : "Trimya pour les salons"}
+                </Link>
+              </p>
+            </section>
 
-          <section className="mt-12">
-            <h2 className={cn(H2, "mb-6")}>{t.faqTitle}</h2>
-            <FaqList items={t.faq} headingLevel="h3" />
-          </section>
+            <section className="mt-12 scroll-mt-28" id="faq">
+              <h2 className={cn(H2, "mb-6")}>{t.faqTitle}</h2>
+              <FaqList items={t.faq} headingLevel="h3" />
+            </section>
+          </div>
+
+          <ArticleAside
+            tocTitle={t.tocTitle}
+            items={[
+              { id: "avantages", label: t.benefitsTitle },
+              { id: "domicile", label: t.extraTitle },
+              { id: "commencer", label: t.howTitle },
+              { id: "salon-sans-trimya", label: t.askTitle },
+              { id: "faq", label: t.faqTitle },
+            ]}
+            cta={{ title: t.cta.title, text: t.cta.text, label: t.cta.demo, href: "https://app.trimya.app" }}
+          />
         </div>
       </article>
 
