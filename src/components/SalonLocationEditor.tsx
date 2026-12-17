@@ -164,6 +164,7 @@ export function SalonLocationEditor({ salonId, salon }: Props) {
           onPress={search}
           loading={searching}
           variant="secondary"
+          fullWidth={false}
         />
       </View>
 

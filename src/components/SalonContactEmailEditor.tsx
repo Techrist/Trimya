@@ -53,7 +53,7 @@ export function SalonContactEmailEditor({ salonId }: { salonId: string }) {
           autoCorrect={false}
           style={styles.input}
         />
-        <Button label={t('common.save')} onPress={save} loading={saving} variant="secondary" />
+        <Button label={t('common.save')} onPress={save} loading={saving} variant="secondary" fullWidth={false} />
       </View>
     </Card>
   );

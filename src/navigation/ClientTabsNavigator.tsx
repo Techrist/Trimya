@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Home, CalendarDays, MessageCircle, User } from 'lucide-react-native';
@@ -49,6 +50,7 @@ function ReservationsStackNavigator() {
 }
 
 export function ClientTabsNavigator() {
+  const insets = useSafeAreaInsets();
   const unread = useClientUnreadCount();
   const { t } = useT();
   const [conversation, setConversation] = useState<Conversation | null>(null);
@@ -81,7 +83,13 @@ export function ClientTabsNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [
+          styles.tabBar,
+          { height: 68 + insets.bottom, paddingBottom: 10 + insets.bottom },
+        ],
+        // Libellé sous l'icône, même sur grand écran (sinon React Navigation
+        // le place à côté de l'icône dès 768 px et la barre est écrasée).
+        tabBarLabelPosition: 'below-icon',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: styles.tabLabel,
