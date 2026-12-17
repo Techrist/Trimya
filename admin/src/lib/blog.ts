@@ -11,6 +11,8 @@ export interface BlogPost {
   published: string;
   /** Image d'aperçu (portrait 9:16). Sert aussi de miniature à la vidéo. */
   cover: string;
+  /** Cadrage de la miniature (valeur CSS object-position), centré par défaut. */
+  coverPosition?: string;
   video?: BlogVideo;
   copy: Record<Locale, { title: string; excerpt: string; tag: string; readingMinutes: number }>;
 }
@@ -41,6 +43,28 @@ export interface BlogVideo {
 export const TIKTOK_PROFILE = "https://www.tiktok.com/@trimya.app";
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    key: "blogClientBenefits",
+    published: "2026-12-17T10:00:00+01:00",
+    cover: "/images/appel.webp",
+    coverPosition: "85% 50%",
+    copy: {
+      fr: {
+        tag: "Pour les clients",
+        title: "Carte de fidélité coiffeur sur téléphone : 6 avantages pour le client",
+        excerpt:
+          "Une carte QR qui ne se perd plus, une coupe offerte qui se débloque toute seule, moins d'attente, des coiffeurs notés, une app gratuite et des données privées. Les 6 avantages de Trimya pour toi, le client.",
+        readingMinutes: 4,
+      },
+      en: {
+        tag: "For clients",
+        title: "Barber loyalty card on your phone: 6 benefits for the client",
+        excerpt:
+          "A QR card you can't lose, a free haircut that unlocks by itself, less waiting, rated barbers, a free app and private data. The 6 benefits of Trimya for you, the client.",
+        readingMinutes: 4,
+      },
+    },
+  },
   {
     key: "blogSoftwareCost",
     published: "2026-12-16T10:00:00+01:00",

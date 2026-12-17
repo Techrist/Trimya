@@ -45,11 +45,12 @@ ${plans}
 - [Contact](${SITE}/contact) : demande de démo ou d'activation.
 - [Blog](${SITE}/blog) : guides et conseils pour les salons.
 - [Scanner le QR code d'un client après sa coupe](${SITE}/blog/scanner-qr-code-client-fidelite-coiffeur) : guide vidéo en 4 étapes (scan, choix du coiffeur, prix, validation ; 4 coupes payées = la 5ᵉ offerte ; QR code valable 60 secondes).
+- [Carte de fidélité coiffeur sur téléphone : 6 avantages pour le client](${SITE}/blog/carte-fidelite-coiffeur-telephone-avantages-client) : QR code jamais perdu, coupe offerte automatique, réservation, notes de coiffeurs, app gratuite sans téléchargement, données privées.
 - [Logiciel de salon de coiffure : quel prix en FCFA ?](${SITE}/blog/cout-logiciel-gestion-salon-coiffure-fcfa) : facteurs de prix, trois familles de solutions, tarifs Trimya (gratuit, 10 000 et 15 000 FCFA/mois pour un salon, 25 000 et 40 000 FCFA/mois pour une chaîne), calcul de rentabilité.
 
 ## Version anglaise
 
-- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact), [Blog](${SITE}/en/blog), [Scanning a client's QR code](${SITE}/en/blog/scan-client-qr-code-barber-loyalty), [Hair salon software cost in FCFA](${SITE}/en/blog/hair-salon-software-cost-fcfa)
+- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact), [Blog](${SITE}/en/blog), [Scanning a client's QR code](${SITE}/en/blog/scan-client-qr-code-barber-loyalty), [Barber loyalty card on your phone: 6 client benefits](${SITE}/en/blog/barber-loyalty-card-phone-client-benefits), [Hair salon software cost in FCFA](${SITE}/en/blog/hair-salon-software-cost-fcfa)
 
 ## Légal
 

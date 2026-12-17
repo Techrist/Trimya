@@ -82,6 +82,7 @@ export function BlogIndexView({ locale }: { locale: Locale }) {
                     alt=""
                     fill
                     sizes="(min-width: 640px) 11rem, 100vw"
+                    style={post.coverPosition ? { objectPosition: post.coverPosition } : undefined}
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   {post.video ? (

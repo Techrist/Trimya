@@ -24,6 +24,10 @@ export const ROUTES = {
     fr: "/blog/scanner-qr-code-client-fidelite-coiffeur",
     en: "/en/blog/scan-client-qr-code-barber-loyalty",
   },
+  blogClientBenefits: {
+    fr: "/blog/carte-fidelite-coiffeur-telephone-avantages-client",
+    en: "/en/blog/barber-loyalty-card-phone-client-benefits",
+  },
   blogSoftwareCost: {
     fr: "/blog/cout-logiciel-gestion-salon-coiffure-fcfa",
     en: "/en/blog/hair-salon-software-cost-fcfa",

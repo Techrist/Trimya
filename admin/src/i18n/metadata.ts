@@ -107,6 +107,16 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
       description: "Video guide: how the barber scans the client's QR code with Trimya Pro, picks the barber, records the haircut and unlocks the free 5th cut.",
     },
   },
+  blogClientBenefits: {
+    fr: {
+      title: "Carte de fidélité coiffeur sur téléphone : 6 avantages pour le client",
+      description: "Carte QR jamais perdue, coupe offerte automatique, réservation, notes de coiffeurs, app gratuite et données privées : les 6 avantages de Trimya pour le client du salon.",
+    },
+    en: {
+      title: "Barber loyalty card on your phone: 6 benefits for the client",
+      description: "A QR card you can't lose, an automatic free haircut, booking, barber ratings, a free app and private data: the 6 benefits of Trimya for salon clients.",
+    },
+  },
   blogSoftwareCost: {
     fr: {
       title: "Logiciel de salon de coiffure : quel prix en FCFA ?",
