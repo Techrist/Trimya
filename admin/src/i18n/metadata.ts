@@ -127,6 +127,16 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
       description: "How much does hair salon management software cost in FCFA? What sets the price, the 3 families of tools, Trimya's rates and a simple payback calculation.",
     },
   },
+  proGuide: {
+    fr: {
+      title: "Guide d'utilisation Trimya Pro pour les salons",
+      description: "Guide pas à pas de Trimya Pro avec captures d'écran : scanner un client, valider la coupe offerte, gérer l'équipe, les rendez-vous, les offres et les statistiques du salon.",
+    },
+    en: {
+      title: "Trimya Pro user guide for salons",
+      description: "Step-by-step Trimya Pro guide with screenshots: scan a client, validate the free haircut, manage your team, appointments, offers and salon statistics.",
+    },
+  },
   proTerms: {
     fr: { title: "CGU Pro", description: "Conditions Générales d'Utilisation de Trimya Pro pour les salons et les chaînes." },
     en: { title: "Pro Terms of Use", description: "Terms of Use of Trimya Pro for salons and salon chains." },

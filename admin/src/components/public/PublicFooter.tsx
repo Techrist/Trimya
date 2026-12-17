@@ -9,15 +9,15 @@ import { path, type Locale, type RouteKey } from "@/i18n/routes";
 /** Footer global trimya.app : produit, entreprise, légal, contact. */
 
 const COPY = {
-  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", blog: "Blog", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés.", follow: "Suis-nous", on: "sur" },
-  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", blog: "Blog", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved.", follow: "Follow us", on: "on" },
+  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", blog: "Blog", proGuide: "Guide Pro", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés.", follow: "Suis-nous", on: "sur" },
+  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", blog: "Blog", proGuide: "Pro guide", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved.", follow: "Follow us", on: "on" },
 };
 
 function columns(locale: Locale) {
   const t = COPY[locale];
   const page = (key: RouteKey & keyof typeof t) => ({ href: path(key, locale), label: t[key] });
   return [
-    { title: t.product, links: [page("clients"), page("salons"), page("chains"), page("pricing"), page("faq")] },
+    { title: t.product, links: [page("clients"), page("salons"), page("chains"), page("proGuide"), page("pricing"), page("faq")] },
     {
       title: t.company,
       links: [

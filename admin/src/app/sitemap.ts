@@ -16,6 +16,7 @@ const SETTINGS: Record<RouteKey, { changeFrequency: "weekly" | "monthly" | "year
   privacy: { changeFrequency: "yearly", priority: 0.3 },
   terms: { changeFrequency: "yearly", priority: 0.3 },
   proTerms: { changeFrequency: "yearly", priority: 0.3 },
+  proGuide: { changeFrequency: "monthly", priority: 0.8 },
   blog: { changeFrequency: "weekly", priority: 0.6 },
   blogScanQr: { changeFrequency: "yearly", priority: 0.6 },
   blogClientBenefits: { changeFrequency: "yearly", priority: 0.6 },

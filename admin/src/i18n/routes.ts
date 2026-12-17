@@ -19,6 +19,7 @@ export const ROUTES = {
   privacy: { fr: "/privacy", en: "/en/privacy-policy" },
   terms: { fr: "/cgu", en: "/en/terms" },
   proTerms: { fr: "/cgu-pro", en: "/en/pro-terms" },
+  proGuide: { fr: "/guide-pro", en: "/en/pro-guide" },
   blog: { fr: "/blog", en: "/en/blog" },
   blogScanQr: {
     fr: "/blog/scanner-qr-code-client-fidelite-coiffeur",

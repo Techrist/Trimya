@@ -48,6 +48,13 @@ const FR = {
     { title: "Le salon scanne", description: "Un tap sur la tablette du salon. Le compteur monte automatiquement, sans saisie manuelle." },
     { title: "La récompense tombe", description: "Au seuil défini par le salon (4, 5 ou plus), la prochaine coupe est offerte. Notification automatique au client." },
   ],
+  guide: {
+    title: "Prends en main Trimya Pro en quelques minutes",
+    text: "Un guide pas à pas, avec captures d'écran, pour les gérants et leurs équipes : tout ce que tu peux faire dans l'app du salon.",
+    points: ["Scanner un client et valider la coupe offerte", "Gérer clients, coiffeurs et rendez-vous", "Créer des offres et suivre tes statistiques"],
+    cta: "Voir le guide Pro",
+    alt: "Écran de Trimya Pro : choix du coiffeur et du prix de la coupe.",
+  },
   personasTitle: "Une carte de fidélité digitale pour le client, le salon et le propriétaire",
   personasIntro: "Chacun a son app et son expérience taillée sur mesure.",
   more: "En savoir plus",
@@ -113,6 +120,13 @@ const EN: typeof FR = {
     { title: "The salon scans", description: "One tap on the salon tablet. The counter goes up automatically, with nothing to type." },
     { title: "The reward lands", description: "At the threshold set by the salon (4, 5 or more), the next haircut is free. The client is notified automatically." },
   ],
+  guide: {
+    title: "Get to grips with Trimya Pro in minutes",
+    text: "A step-by-step guide with screenshots for salon owners and their teams: everything you can do in the salon app.",
+    points: ["Scan a client and validate the free haircut", "Manage clients, barbers and appointments", "Create offers and track your statistics"],
+    cta: "See the Pro guide",
+    alt: "Trimya Pro screen: choosing the barber and the haircut price.",
+  },
   personasTitle: "A digital loyalty card for the client, the salon and the owner",
   personasIntro: "Each one gets their own app and a tailored experience.",
   more: "Learn more",
@@ -316,6 +330,35 @@ export function HomeView({ locale }: { locale: Locale }) {
               </Link>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* GUIDE PRO */}
+      <section className="relative isolate overflow-hidden bg-ink text-on-ink">
+        <div className={cn(CONTAINER, "reveal grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.3fr_1fr] lg:gap-16")}>
+          <div>
+            <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+              {t.guide.title}
+            </h2>
+            <p className="mt-5 max-w-xl text-on-ink-muted sm:text-lg">{t.guide.text}</p>
+            <CheckList items={t.guide.points} onDark className="mt-7" />
+            <ButtonLink
+              label={t.guide.cta}
+              href={path("proGuide", locale)}
+              arrow
+              className="mt-9"
+            />
+          </div>
+          <div className="mx-auto w-56 sm:w-64 lg:w-72">
+            <Image
+              src="/guide-pro/scan-06-pro-prix.webp"
+              alt={t.guide.alt}
+              width={390}
+              height={844}
+              sizes="(min-width: 1024px) 288px, 256px"
+              className="h-auto w-full rotate-2 rounded-[2rem] border border-white/15 shadow-lift"
+            />
+          </div>
         </div>
       </section>
 
