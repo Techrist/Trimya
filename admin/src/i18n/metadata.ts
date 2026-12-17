@@ -107,6 +107,16 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
       description: "Video guide: how the barber scans the client's QR code with Trimya Pro, picks the barber, records the haircut and unlocks the free 5th cut.",
     },
   },
+  blogWalkInLoyalty: {
+    fr: {
+      title: "Programme de fidélité pour salon de coiffure sans rendez-vous",
+      description: "Comment fidéliser les clients d'un salon où l'on entre sans rendez-vous : 5 critères, la bonne récompense, une carte QR sur téléphone et une mise en place en 4 étapes.",
+    },
+    en: {
+      title: "Loyalty program for walk-in barbershops (no appointments needed)",
+      description: "How to build loyalty in a barbershop where customers just walk in: 5 criteria, the right reward, a QR card on the phone and a 4-step setup, with no booking required.",
+    },
+  },
   blogClientBenefits: {
     fr: {
       title: "Carte de fidélité coiffeur sur téléphone : 6 avantages pour le client",

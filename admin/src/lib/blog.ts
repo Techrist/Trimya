@@ -44,6 +44,27 @@ export const TIKTOK_PROFILE = "https://www.tiktok.com/@trimya.app";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    key: "blogWalkInLoyalty",
+    published: "2026-12-17T17:00:00+01:00",
+    cover: "/images/salons-pro.webp",
+    copy: {
+      fr: {
+        tag: "Guide",
+        title: "Programme de fidélité pour salon de coiffure sans rendez-vous",
+        excerpt:
+          "Comment fidéliser les clients d'un salon où l'on entre sans réserver : 5 critères, la bonne récompense, une carte QR sur téléphone et une mise en place en 4 étapes.",
+        readingMinutes: 5,
+      },
+      en: {
+        tag: "Guide",
+        title: "Loyalty program for walk-in barbershops (no appointments needed)",
+        excerpt:
+          "How to build loyalty in a barbershop where customers just walk in: 5 criteria, the right reward, a QR card on the phone and a 4-step setup.",
+        readingMinutes: 5,
+      },
+    },
+  },
+  {
     key: "blogClientBenefits",
     published: "2026-12-17T10:00:00+01:00",
     cover: "/images/appel.webp",
