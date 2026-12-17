@@ -198,6 +198,7 @@ export const fr = {
   'client.dashboard.bookSlot': 'Réserver un créneau',
   'client.dashboard.viewHistory': 'Voir mon historique',
   'client.dashboard.viewSalons': 'Mes salons et mes points',
+  'client.dashboard.progressAt': 'Dernière coupe chez {{salon}}',
   'salon.location.banner': "Place ton salon sur la carte : enregistre ton adresse dans Profil.",
   'salon.contact.title': 'E-mail de contact',
   'salon.contact.hint': "Facultatif. Sans cela, on utilise l'e-mail de ton compte Trimya Pro. Jamais visible des clients.",

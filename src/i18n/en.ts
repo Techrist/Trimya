@@ -144,6 +144,7 @@ export const en: Record<keyof typeof fr, string> = {
   'client.dashboard.bookSlot': 'Book a slot',
   'client.dashboard.viewHistory': 'View my history',
   'client.dashboard.viewSalons': 'My salons and points',
+  'client.dashboard.progressAt': 'Last haircut at {{salon}}',
   'salon.location.banner': 'Put your salon on the map: save your address in Profile.',
   'salon.contact.title': 'Contact email',
   'salon.contact.hint': 'Optional. Without it, we use your Trimya Pro account email. Never visible to clients.',

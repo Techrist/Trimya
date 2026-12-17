@@ -28,6 +28,7 @@ import { SubscriptionInfoSheet } from '@/components/SubscriptionInfoSheet';
 import { ReviewSheet } from '@/components/ReviewSheet';
 import { storage } from '@/services/storage';
 import { subscribeCustomer } from '@/services/customers';
+import { subscribeCustomerCards } from '@/services/loyaltyCards';
 import { subscribeCustomerReservations, formatReservationDateTime, serviceLabel } from '@/services/reservations';
 import { notifyRewardUnlocked } from '@/services/notifications';
 import { registerPushTokenForCustomer } from '@/services/push';
@@ -54,6 +55,7 @@ import {
   Customer,
   Cut,
   CutReview,
+  LoyaltyCard,
   QueueEntry,
   QueueEta,
   Reservation,
@@ -67,6 +69,9 @@ export function ClientDashboardScreen() {
   const { t } = useT();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [salon, setSalon] = useState<Salon | null>(null);
+  // Cartes de fidélité par salon : le compteur affiché est celui du salon où le
+  // client s'est fait coiffer en dernier (pas seulement son salon de rattachement).
+  const [cards, setCards] = useState<LoyaltyCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [nextReservation, setNextReservation] = useState<Reservation | null>(null);
   const [queueEntry, setQueueEntry] = useState<QueueEntry | null>(null);
@@ -101,6 +106,7 @@ export function ClientDashboardScreen() {
 
   useEffect(() => {
     let unsubCustomer: (() => void) | undefined;
+    let unsubCards: (() => void) | undefined;
     let unsubReservations: (() => void) | undefined;
     let unsubQueue: (() => void) | undefined;
     let unsubCuts: (() => void) | undefined;
@@ -137,6 +143,8 @@ export function ClientDashboardScreen() {
           getSalon(c.salonId).then(setSalon).catch(() => setSalon(null));
         }
       });
+
+      unsubCards = subscribeCustomerCards(id, setCards);
 
       unsubReservations = subscribeCustomerReservations(id, (list) => {
         const now = Date.now();
@@ -221,6 +229,7 @@ export function ClientDashboardScreen() {
     })();
     return () => {
       unsubCustomer?.();
+      unsubCards?.();
       unsubReservations?.();
       unsubQueue?.();
       unsubCuts?.();
@@ -295,8 +304,17 @@ export function ClientDashboardScreen() {
   }
 
   // Seuil dynamique récupéré depuis le salon (avec fallback constant).
-  const rewardThreshold = getSalonRewardThreshold(salon, REWARD_THRESHOLD);
-  const isReady = customer.currentCount >= rewardThreshold;
+  // Compteur mis en avant : celui du DERNIER SCAN, donc de la carte du salon où
+  // le client s'est fait coiffer en dernier (les cartes arrivent triées de la plus
+  // récente à la plus ancienne), que ce soit son salon de rattachement ou non.
+  // Sans carte (compte d'avant les cartes par salon), on retombe sur la fiche client.
+  const latestCard = cards[0];
+  const showCard = !!latestCard;
+  const rewardThreshold = showCard
+    ? latestCard.threshold || REWARD_THRESHOLD
+    : getSalonRewardThreshold(salon, REWARD_THRESHOLD);
+  const displayedCount = showCard ? latestCard.currentCount : customer.currentCount;
+  const isReady = displayedCount >= rewardThreshold;
   const subscribed = isSubscriptionActive(customer);
   // Limites du SALON (pas de l'owner — côté client on n'a pas accès au doc owner).
   // Si le salon est en plan Entreprise via owner, le client ne le verra pas mais
@@ -320,9 +338,14 @@ export function ClientDashboardScreen() {
       ) : (
         <Card style={styles.progressCard} elevated>
           <ProgressIndicator
-            count={customer.currentCount}
+            count={displayedCount}
             threshold={rewardThreshold}
           />
+          {showCard && latestCard.salonName ? (
+            <Text style={styles.progressSalon}>
+              {t('client.dashboard.progressAt', { salon: latestCard.salonName })}
+            </Text>
+          ) : null}
         </Card>
       )}
 
@@ -701,6 +724,12 @@ const styles = StyleSheet.create({
   progressCard: {
     marginBottom: spacing.md,
     padding: spacing.md,
+  },
+  progressSalon: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.sm,
   },
   subscriptionCard: {
     marginBottom: spacing.lg,
