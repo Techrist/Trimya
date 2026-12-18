@@ -80,12 +80,12 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
     },
   },
   privacy: {
-    fr: { title: "Politique de confidentialité", description: "Comment Trimya collecte, utilise et protège vos données personnelles." },
-    en: { title: "Privacy Policy", description: "How Trimya collects, uses and protects your personal data." },
+    fr: { title: "Politique de confidentialité", description: "Comment Trimya collecte, utilise et protège vos données personnelles : e-mail, prénom, historique de coupes, hébergement en Europe." },
+    en: { title: "Privacy Policy", description: "How Trimya collects, uses and protects your personal data: email, first name, haircut history and hosting in Europe." },
   },
   terms: {
-    fr: { title: "CGU Client", description: "Conditions Générales d'Utilisation de l'application Trimya." },
-    en: { title: "Client Terms of Use", description: "Terms of Use of the Trimya application." },
+    fr: { title: "CGU Client", description: "Conditions Générales d'Utilisation de l'application Trimya pour les clients des salons de coiffure : compte, QR code, fidélité et données." },
+    en: { title: "Client Terms of Use", description: "Terms of Use of the Trimya app for salon clients: account, QR code, loyalty rewards and personal data." },
   },
   blog: {
     fr: {
@@ -99,38 +99,38 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
   },
   blogScanQr: {
     fr: {
-      title: "Scanner le QR code d'un client après sa coupe, en 4 étapes",
+      title: "Scanner le QR code d'un client : 4 étapes",
       description: "Guide vidéo : comment le coiffeur scanne le QR code du client avec Trimya Pro, choisit le coiffeur, valide la coupe et débloque la 5ᵉ coupe offerte.",
     },
     en: {
-      title: "Scanning a client's QR code after a haircut, in 4 steps",
+      title: "Scan a client's QR code: 4 steps",
       description: "Video guide: how the barber scans the client's QR code with Trimya Pro, picks the barber, records the haircut and unlocks the free 5th cut.",
     },
   },
   blogWalkInLoyalty: {
     fr: {
-      title: "Programme de fidélité pour salon de coiffure sans rendez-vous",
-      description: "Comment fidéliser les clients d'un salon où l'on entre sans rendez-vous : 5 critères, la bonne récompense, une carte QR sur téléphone et une mise en place en 4 étapes.",
+      title: "Fidélité pour salon de coiffure sans rendez-vous",
+      description: "Comment fidéliser les clients d'un salon sans rendez-vous : 5 critères, la bonne récompense, une carte QR sur téléphone, mise en place en 4 étapes.",
     },
     en: {
-      title: "Loyalty program for walk-in barbershops (no appointments needed)",
-      description: "How to build loyalty in a barbershop where customers just walk in: 5 criteria, the right reward, a QR card on the phone and a 4-step setup, with no booking required.",
+      title: "Loyalty program for walk-in barbershops",
+      description: "How to build loyalty in a barbershop where customers just walk in: 5 criteria, the right reward, a QR card on the phone and a 4-step setup.",
     },
   },
   blogClientBenefits: {
     fr: {
-      title: "Carte de fidélité coiffeur sur téléphone : 6 avantages pour le client",
-      description: "Carte QR jamais perdue, coupe offerte automatique, réservation, notes de coiffeurs, app gratuite et données privées : les 6 avantages de Trimya pour le client du salon.",
+      title: "Carte de fidélité coiffeur sur téléphone : 6 avantages",
+      description: "Carte QR jamais perdue, coupe offerte automatique, réservation, notes de coiffeurs, app gratuite, données privées : 6 avantages de Trimya pour le client.",
     },
     en: {
-      title: "Barber loyalty card on your phone: 6 benefits for the client",
+      title: "Barber loyalty card on your phone: 6 benefits",
       description: "A QR card you can't lose, an automatic free haircut, booking, barber ratings, a free app and private data: the 6 benefits of Trimya for salon clients.",
     },
   },
   blogSoftwareCost: {
     fr: {
       title: "Logiciel de salon de coiffure : quel prix en FCFA ?",
-      description: "Combien coûte un logiciel de gestion de salon de coiffure en FCFA ? Ce qui fait le prix, les 3 familles de solutions, les tarifs de Trimya et un calcul de rentabilité.",
+      description: "Combien coûte un logiciel de gestion de salon de coiffure en FCFA ? Ce qui fait le prix, 3 familles de solutions, les tarifs de Trimya, un calcul de rentabilité.",
     },
     en: {
       title: "Hair salon software: how much does it cost in FCFA?",
@@ -140,7 +140,7 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
   proGuide: {
     fr: {
       title: "Guide d'utilisation Trimya Pro pour les salons",
-      description: "Guide pas à pas de Trimya Pro avec captures d'écran : scanner un client, valider la coupe offerte, gérer l'équipe, les rendez-vous, les offres et les statistiques du salon.",
+      description: "Guide pas à pas de Trimya Pro avec captures d'écran : scanner un client, valider la coupe offerte, gérer l'équipe, les RDV, les offres et les statistiques.",
     },
     en: {
       title: "Trimya Pro user guide for salons",
@@ -149,7 +149,7 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
   },
   proTerms: {
     fr: { title: "CGU Pro", description: "Conditions Générales d'Utilisation de Trimya Pro pour les salons et les chaînes." },
-    en: { title: "Pro Terms of Use", description: "Terms of Use of Trimya Pro for salons and salon chains." },
+    en: { title: "Pro Terms of Use", description: "Terms of Use of Trimya Pro for salons and salon chains: plans, activation, billing, client data and responsibilities." },
   },
 };
 
