@@ -18,7 +18,8 @@ export type ArticleBlock =
   | { k: "p"; t: string }
   | { k: "h3"; t: string }
   | { k: "ul"; items: string[] }
-  | { k: "ol"; items: string[] };
+  | { k: "ol"; items: string[] }
+  | { k: "table"; head: string[]; rows: string[][] };
 
 export interface ArticleSection {
   id: string;
@@ -44,6 +45,13 @@ const UI = {
 
 const H2 = "font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl";
 
+/** Texte d'un bloc, pour le décompte des mots. */
+function blockText(b: ArticleBlock): string[] {
+  if (b.k === "ul" || b.k === "ol") return b.items;
+  if (b.k === "table") return [...b.head, ...b.rows.flat()];
+  return [b.t];
+}
+
 function Block({ b }: { b: ArticleBlock }) {
   switch (b.k) {
     case "p":
@@ -66,6 +74,36 @@ function Block({ b }: { b: ArticleBlock }) {
           ))}
         </ol>
       );
+    case "table":
+      return (
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
+          <table className="w-full min-w-[32rem] border-collapse text-left text-sm leading-relaxed sm:text-base">
+            <thead className="bg-sun-wash">
+              <tr>
+                {b.head.map((h) => (
+                  <th key={h} scope="col" className="px-4 py-3 font-bold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {b.rows.map(([label, ...cells]) => (
+                <tr key={label} className="border-t border-border align-top">
+                  <th scope="row" className="px-4 py-3 font-semibold">
+                    {label}
+                  </th>
+                  {cells.map((c, i) => (
+                    <td key={i} className="px-4 py-3 text-text-muted">
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
   }
 }
 
@@ -87,7 +125,7 @@ export function ArticleView({
   const words = [
     content.intro,
     ...content.sections.flatMap((s) =>
-      s.blocks.flatMap((b) => (b.k === "ul" || b.k === "ol" ? b.items : [b.t])),
+      s.blocks.flatMap(blockText),
     ),
     ...content.faq.map((f) => f.answer),
   ]

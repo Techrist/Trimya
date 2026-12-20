@@ -25,6 +25,10 @@ export const ROUTES = {
     fr: "/blog/scanner-qr-code-client-fidelite-coiffeur",
     en: "/en/blog/scan-client-qr-code-barber-loyalty",
   },
+  blogPaperVsDigital: {
+    fr: "/blog/carte-fidelite-papier-ou-digitale-coiffeur",
+    en: "/en/blog/digital-vs-paper-loyalty-card-barbershop",
+  },
   blogWalkInLoyalty: {
     fr: "/blog/programme-fidelite-salon-coiffure-sans-rendez-vous",
     en: "/en/blog/barbershop-loyalty-program-walk-ins-no-appointments",

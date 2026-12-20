@@ -44,6 +44,27 @@ export const TIKTOK_PROFILE = "https://www.tiktok.com/@trimya.app";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    key: "blogPaperVsDigital",
+    published: "2026-12-20T12:20:00+01:00",
+    cover: "/images/salon.webp",
+    copy: {
+      fr: {
+        tag: "Guide",
+        title: "Carte de fidélité coiffeur digitale ou en papier ?",
+        excerpt:
+          "Perte, fraude, suivi des clients : le comparatif honnête entre carton et QR code sur téléphone, et quand le papier suffit encore.",
+        readingMinutes: 5,
+      },
+      en: {
+        tag: "Guide",
+        title: "Digital vs paper punch card for your barbershop",
+        excerpt:
+          "Lost cards, fraud, customer follow-up: an honest comparison of paper punch cards and QR codes on the phone, and when paper is still enough.",
+        readingMinutes: 5,
+      },
+    },
+  },
+  {
     key: "blogWalkInLoyalty",
     published: "2026-12-17T17:00:00+01:00",
     cover: "/images/salons-pro.webp",

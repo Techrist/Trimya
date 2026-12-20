@@ -46,13 +46,14 @@ ${plans}
 - [Guide d'utilisation Trimya Pro](${SITE}/guide-pro) : guide pas à pas avec captures pour les salons (scan QR, récompenses, clients, rendez-vous, équipe, offres, statistiques, espace propriétaire).
 - [Blog](${SITE}/blog) : guides et conseils pour les salons.
 - [Scanner le QR code d'un client après sa coupe](${SITE}/blog/scanner-qr-code-client-fidelite-coiffeur) : guide vidéo en 4 étapes (scan, choix du coiffeur, prix, validation ; 4 coupes payées = la 5ᵉ offerte ; QR code valable 60 secondes).
+- [Carte de fidélité coiffeur digitale ou en papier ?](${SITE}/blog/carte-fidelite-papier-ou-digitale-coiffeur) : comparatif papier contre QR code (perte, fraude, suivi), cas où le papier suffit, transition en douceur.
 - [Programme de fidélité pour salon de coiffure sans rendez-vous](${SITE}/blog/programme-fidelite-salon-coiffure-sans-rendez-vous) : 5 critères, choix de la récompense, mise en place en 4 étapes avec Trimya, sans réservation.
 - [Carte de fidélité coiffeur sur téléphone : 6 avantages pour le client](${SITE}/blog/carte-fidelite-coiffeur-telephone-avantages-client) : QR code jamais perdu, coupe offerte automatique, réservation, notes de coiffeurs, app gratuite sans téléchargement, données privées.
 - [Logiciel de salon de coiffure : quel prix en FCFA ?](${SITE}/blog/cout-logiciel-gestion-salon-coiffure-fcfa) : facteurs de prix, trois familles de solutions, tarifs Trimya (gratuit, 10 000 et 15 000 FCFA/mois pour un salon, 25 000 et 40 000 FCFA/mois pour une chaîne), calcul de rentabilité.
 
 ## Version anglaise
 
-- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact), [Pro guide](${SITE}/en/pro-guide), [Blog](${SITE}/en/blog), [Scanning a client's QR code](${SITE}/en/blog/scan-client-qr-code-barber-loyalty), [Loyalty program for walk-in barbershops](${SITE}/en/blog/barbershop-loyalty-program-walk-ins-no-appointments), [Barber loyalty card on your phone: 6 client benefits](${SITE}/en/blog/barber-loyalty-card-phone-client-benefits), [Hair salon software cost in FCFA](${SITE}/en/blog/hair-salon-software-cost-fcfa)
+- [Home](${SITE}/en), [For clients](${SITE}/en/clients), [For salons](${SITE}/en/salons), [For chains](${SITE}/en/chains), [Pricing](${SITE}/en/pricing), [FAQ](${SITE}/en/faq), [Contact](${SITE}/en/contact), [Pro guide](${SITE}/en/pro-guide), [Blog](${SITE}/en/blog), [Scanning a client's QR code](${SITE}/en/blog/scan-client-qr-code-barber-loyalty), [Digital vs paper punch card for your barbershop](${SITE}/en/blog/digital-vs-paper-loyalty-card-barbershop), [Loyalty program for walk-in barbershops](${SITE}/en/blog/barbershop-loyalty-program-walk-ins-no-appointments), [Barber loyalty card on your phone: 6 client benefits](${SITE}/en/blog/barber-loyalty-card-phone-client-benefits), [Hair salon software cost in FCFA](${SITE}/en/blog/hair-salon-software-cost-fcfa)
 
 ## Légal
 

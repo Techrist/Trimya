@@ -107,6 +107,16 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
       description: "Video guide: how the barber scans the client's QR code with Trimya Pro, picks the barber, records the haircut and unlocks the free 5th cut.",
     },
   },
+  blogPaperVsDigital: {
+    fr: {
+      title: "Carte de fidélité coiffeur digitale ou en papier ?",
+      description: "Perte, fraude, suivi des clients : le comparatif honnête entre carton et QR code sur téléphone, et quand le papier suffit encore.",
+    },
+    en: {
+      title: "Digital vs paper punch card for your barbershop",
+      description: "Lost cards, fraud, customer follow-up: an honest comparison of paper punch cards and QR codes on the phone, and when paper is still enough.",
+    },
+  },
   blogWalkInLoyalty: {
     fr: {
       title: "Fidélité pour salon de coiffure sans rendez-vous",
