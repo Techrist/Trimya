@@ -9,8 +9,8 @@ import { path, type Locale, type RouteKey } from "@/i18n/routes";
 /** Footer global trimya.app : produit, entreprise, légal, contact. */
 
 const COPY = {
-  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", blog: "Blog", proGuide: "Guide Pro", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés.", follow: "Suis-nous", on: "sur" },
-  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", blog: "Blog", proGuide: "Pro guide", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved.", follow: "Follow us", on: "on" },
+  fr: { product: "Produit", company: "Entreprise", legal: "Légal", clients: "Pour les clients", salons: "Pour les salons", chains: "Pour les chaînes", pricing: "Tarifs", faq: "Questions fréquentes", sales: "Contact commercial", blog: "Blog", proGuide: "Guide Pro", privacy: "Politique de confidentialité", terms: "CGU Client", proTerms: "CGU Pro", motto: "La fidélité, à la vitesse d'une coupe.", city: "Yaoundé, Cameroun", rights: "Tous droits réservés.", follow: "Suis-nous", on: "sur", madeBy: "Conçu par" },
+  en: { product: "Product", company: "Company", legal: "Legal", clients: "For clients", salons: "For salons", chains: "For chains", pricing: "Pricing", faq: "FAQ", sales: "Sales contact", blog: "Blog", proGuide: "Pro guide", privacy: "Privacy Policy", terms: "Client Terms", proTerms: "Pro Terms", motto: "Loyalty at the speed of a haircut.", city: "Yaoundé, Cameroon", rights: "All rights reserved.", follow: "Follow us", on: "on", madeBy: "Built by" },
 };
 
 function columns(locale: Locale) {
@@ -100,7 +100,17 @@ export function PublicFooter({ locale }: { locale: Locale }) {
           </div>
 
           <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-on-ink-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} Trimya. {t.rights}</p>
+            <p>
+              © {new Date().getFullYear()} Trimya. {t.rights} {t.madeBy}{" "}
+              <a
+                href="https://www.christiantenimko.com/"
+                target="_blank"
+                rel="noopener"
+                className="font-semibold text-on-ink underline underline-offset-2 hover:text-white"
+              >
+                Christian Tenimko
+              </a>
+            </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <a
                 href="https://wa.me/237692979345"
