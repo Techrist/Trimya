@@ -46,7 +46,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     key: "blogPaperVsDigital",
     published: "2026-12-20T12:20:00+01:00",
-    cover: "/images/salon.webp",
+    cover: "/images/carte-papier-ou-digitale.webp",
     copy: {
       fr: {
         tag: "Guide",
