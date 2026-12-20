@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 const FR = {
   crumb: "Pour les salons",
   title: { before: "Le logiciel de gestion ", marked: "fait pour ton salon" },
-  intro: "Carte de fidélité par QR code, fiche client, gestion de l'équipe de coiffeurs et file d'attente, à partir de 10 000 FCFA par mois. Avec le plan Pro à 15 000 FCFA : réservations en ligne, abonnement coupes illimitées et statistiques avancées. Une tablette à l'accueil et tout est sous contrôle.",
+  intro: "Carte de fidélité par QR code, fiche client, gestion de l'équipe de coiffeurs et file d'attente. Avec le plan Pro : réservations en ligne, abonnement coupes illimitées et statistiques avancées. Une tablette à l'accueil et tout est sous contrôle.",
   demo: "Démarrer la démo",
   seePricing: "Voir les tarifs",
   toast: { title: "Brice N. · +1 coupe", text: "Compteur mis à jour" },
@@ -72,7 +72,7 @@ const FR = {
 const EN: typeof FR = {
   crumb: "For salons",
   title: { before: "Management software ", marked: "made for your salon" },
-  intro: "QR code loyalty card, client profiles, barber team management and queue, from 10,000 FCFA a month. With the Pro plan at 15,000 FCFA: online booking, unlimited haircut subscription and advanced statistics. One tablet at the front desk and everything is under control.",
+  intro: "QR code loyalty card, client profiles, barber team management and queue. With the Pro plan: online booking, unlimited haircut subscription and advanced statistics. One tablet at the front desk and everything is under control.",
   demo: "Start the demo",
   seePricing: "See pricing",
   toast: { title: "Brice N. · +1 cut", text: "Counter updated" },

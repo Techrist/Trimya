@@ -1,4 +1,4 @@
-import { plansFor } from "./site-plans";
+import { SHOW_PRICES, plansFor } from "./site-plans";
 import { path, type Locale } from "@/i18n/routes";
 import type { FaqItem } from "./faq";
 import { TIKTOK_PROFILE, type BlogVideo } from "./blog";
@@ -65,7 +65,9 @@ export function faqPage(items: FaqItem[]) {
 
 /** Un « Offer » par plan tarifaire, en FCFA (code ISO XAF). */
 function planOffers(locale: Locale) {
-  return plansFor(locale).map((plan) => ({
+  return plansFor(locale)
+    .filter((plan) => SHOW_PRICES || plan.price === 0)
+    .map((plan) => ({
     "@type": "Offer",
     name: plan.name,
     description: `${plan.description}. ${plan.audience}.`,

@@ -8,12 +8,13 @@ import {
 import { ChainScreen, Phone, PhoneStage, Toast } from "@/components/public/visuals";
 import { path, type Locale } from "@/i18n/routes";
 import { JsonLd, breadcrumbList } from "@/lib/jsonld";
+import { SHOW_PRICES } from "@/lib/site-plans";
 import { cn } from "@/lib/cn";
 
 const FR = {
   crumb: "Pour les chaînes",
   title: { before: "Pilote ta chaîne ", marked: "comme une vraie entreprise" },
-  intro: "Gestion multi-salons de coiffure, tableau de bord consolidé, carte de fidélité partagée entre tes salons, transferts de coiffeurs en 1 clic. Jusqu'à 5 salons avec Entreprise Standard, illimités avec Entreprise Pro. À partir de 25 000 FCFA/mois.",
+  intro: "Gestion multi-salons de coiffure, tableau de bord consolidé, carte de fidélité partagée entre tes salons, transferts de coiffeurs en 1 clic. Jusqu'à 5 salons avec Entreprise Standard, illimités avec Entreprise Pro.",
   demo: "Demander une démo",
   seePricing: "Voir les tarifs",
   toast: { title: "Transfert effectué", text: "Un coiffeur rejoint Mvan" },
@@ -29,6 +30,7 @@ const FR = {
   plansIntro: "Selon que tu veux les fonctionnalités essentielles ou la puissance complète Pro.",
   recommended: "Recommandé",
   perMonth: "FCFA / mois",
+  onRequest: "Sur demande",
   plans: [
     {
       name: "Entreprise Standard",
@@ -55,7 +57,7 @@ const FR = {
 const EN: typeof FR = {
   crumb: "For chains",
   title: { before: "Run your chain ", marked: "like a real company" },
-  intro: "Multi-salon management, consolidated dashboard, a loyalty card shared between your salons and one-click barber transfers. Up to 5 salons with Enterprise Standard, unlimited with Enterprise Pro. From 25,000 FCFA a month.",
+  intro: "Multi-salon management, consolidated dashboard, a loyalty card shared between your salons and one-click barber transfers. Up to 5 salons with Enterprise Standard, unlimited with Enterprise Pro.",
   demo: "Request a demo",
   seePricing: "See pricing",
   toast: { title: "Transfer complete", text: "A barber joins Mvan" },
@@ -71,6 +73,7 @@ const EN: typeof FR = {
   plansIntro: "Depending on whether you want the essentials or the full power of Pro.",
   recommended: "Recommended",
   perMonth: "FCFA / month",
+  onRequest: "On request",
   plans: [
     {
       name: "Enterprise Standard",
@@ -162,10 +165,14 @@ export function ChainsView({ locale }: { locale: Locale }) {
                   ) : null}
                   <h3 className="font-display text-2xl font-bold tracking-tight">{plan.name}</h3>
                   <p className={cn("mt-2 text-sm", muted)}>{plan.description}</p>
-                  <p className="mt-8">
-                    <span className="font-display text-5xl font-bold tracking-tight">{plan.price}</span>
-                    <span className={cn("ml-2 text-sm", muted)}>{t.perMonth}</span>
-                  </p>
+                  {SHOW_PRICES ? (
+                    <p className="mt-8">
+                      <span className="font-display text-5xl font-bold tracking-tight">{plan.price}</span>
+                      <span className={cn("ml-2 text-sm", muted)}>{t.perMonth}</span>
+                    </p>
+                  ) : (
+                    <p className="mt-8 font-display text-3xl font-bold tracking-tight">{t.onRequest}</p>
+                  )}
                   <CheckList items={plan.features} onDark={featured} className="mt-8" />
                 </div>
               );

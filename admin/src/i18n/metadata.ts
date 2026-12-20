@@ -22,31 +22,31 @@ const PAGES: Record<RouteKey, Record<Locale, { title?: string; description: stri
   salons: {
     fr: {
       title: "Logiciel de gestion de salon de coiffure et barbier",
-      description: "Trimya Pro, logiciel de salon de coiffure conçu pour l'Afrique : fidélité par QR code et fiches clients dès 10 000 FCFA/mois. Réservations avec le plan Pro.",
+      description: "Trimya Pro, logiciel de salon de coiffure conçu pour l'Afrique : fidélité par QR code et fiches clients. Réservations avec le plan Pro.",
     },
     en: {
       title: "Barbershop and hair salon management software",
-      description: "Trimya Pro, salon software built for Africa: QR code loyalty and client profiles from 10,000 FCFA a month. Online booking with the Pro plan.",
+      description: "Trimya Pro, salon software built for Africa: QR code loyalty and client profiles. Online booking with the Pro plan.",
     },
   },
   chains: {
     fr: {
       title: "Gestion multi-salons pour chaînes de coiffure",
-      description: "Trimya Entreprise : pilote tes salons de coiffure depuis un seul compte. Tableau de bord, fidélité partagée, transferts de coiffeurs. Dès 25 000 FCFA/mois.",
+      description: "Trimya Entreprise : pilote tes salons de coiffure depuis un seul compte. Tableau de bord, fidélité partagée, transferts de coiffeurs.",
     },
     en: {
       title: "Multi-location software for salon chains",
-      description: "Trimya Enterprise: run all your salons from one account. Dashboard, shared loyalty and barber transfers. From 25,000 FCFA a month.",
+      description: "Trimya Enterprise: run all your salons from one account. Dashboard, shared loyalty and barber transfers.",
     },
   },
   pricing: {
     fr: {
       title: "Tarifs du logiciel pour salon de coiffure",
-      description: "Tarifs de Trimya pour salon de coiffure : 5 plans, du gratuit au plan chaîne. Salon individuel dès 0 FCFA/mois, chaînes dès 25 000 FCFA/mois.",
+      description: "Les plans Trimya pour salon de coiffure : un plan gratuit pour démarrer, Standard et Pro pour un salon, Entreprise pour les chaînes.",
     },
     en: {
       title: "Salon software pricing",
-      description: "Trimya pricing for salons: 5 plans, from free to chain plans. Single salons from 0 FCFA a month, chains from 25,000 FCFA a month.",
+      description: "Trimya plans for salons: a free plan to get started, Standard and Pro for a single salon, Enterprise for chains.",
     },
   },
   faq: {

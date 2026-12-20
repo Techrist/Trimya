@@ -28,6 +28,36 @@ import { FAQ_EN } from "@/lib/faq-en";
 import { JsonLd, faqPage, siteGraph } from "@/lib/jsonld";
 import { cn } from "@/lib/cn";
 
+/** Captures réelles de Trimya Pro affichées dans la section du guide. */
+const GUIDE_SHOTS = {
+  fr: {
+    left: "/guide-pro/client-fiche-haut.webp",
+    center: "/guide-pro/scan-06-pro-prix.webp",
+    right: "/guide-pro/clients-liste.webp",
+  },
+  en: {
+    left: "/guide-pro/en/client-fiche-haut.webp",
+    center: "/guide-pro/en/statistiques.webp",
+    right: "/guide-pro/en/clients-liste.webp",
+  },
+};
+
+/** Une capture d'écran dans un cadre de téléphone. */
+function ScreenShot({ src, alt = "", className }: { src: string; alt?: string; className?: string }) {
+  return (
+    <div className={cn("h-fit w-[15rem] shrink-0 rounded-[2.75rem] bg-ink p-[7px] shadow-lift sm:w-[17rem]", className)}>
+      <Image
+        src={src}
+        alt={alt}
+        width={390}
+        height={844}
+        sizes="(min-width: 640px) 272px, 240px"
+        className="h-auto w-full rounded-[2.35rem]"
+      />
+    </div>
+  );
+}
+
 const FR = {
   title: { before: "Plus jamais de ", marked: "carte papier", after: " perdue" },
   intro: "Trimya est l'application de carte de fidélité pour salons de coiffure et barbiers. Chaque client garde sa carte dans son téléphone : 4 coupes payées, la 5ᵉ offerte, automatiquement, sans triche, sans paperasse.",
@@ -68,13 +98,13 @@ const FR = {
     {
       key: "salons" as const,
       title: "Le Salon",
-      subtitle: "Kiosque tablette · à partir de 10 000 FCFA/mois",
+      subtitle: "Kiosque tablette",
       features: ["Scanner QR ultra-rapide", "Fiche client + historique", "Gestion de l'équipe", "Messagerie client", "Statistiques par coiffeur (Pro)", "Notifications push ciblées (Pro)", "Abonnement coupes illimitées (Pro)"],
     },
     {
       key: "chains" as const,
       title: "Le Propriétaire",
-      subtitle: "Multi-salons · 25 000 FCFA/mois",
+      subtitle: "Multi-salons",
       features: ["Dashboard consolidé multi-salons", "Fidélité partagée entre établissements", "Transferts de coiffeurs en 1 clic", "Comparaisons et benchmarks", "Essai Pro gratuit pour toute la chaîne"],
     },
   ],
@@ -87,8 +117,8 @@ const FR = {
   whyIntro: "On a regardé les salons du quartier avant de coder une seule ligne : coiffure homme, coiffure femme, coiffure enfant, tresses et coiffure africaine.",
   photoAlt: "Dans un salon, un coiffeur et une coiffeuse s'occupent de leurs clients.",
   localTitle: "Local par construction",
-  localText: "Basé à Yaoundé. Tarifs en FCFA, paiement par Mobile Money ou virement, support WhatsApp, applications qui s'ouvrent dans le navigateur sans rien télécharger.",
-  tags: ["Yaoundé", "FCFA", "Mobile Money", "Virement", "WhatsApp"],
+  localText: "Basé à Yaoundé. Paiement par Mobile Money ou virement, support WhatsApp, applications qui s'ouvrent dans le navigateur sans rien télécharger.",
+  tags: ["Yaoundé", "Mobile Money", "Virement", "WhatsApp"],
   reasons: [
     { title: "Sécurité d'abord", text: "Données chiffrées, sauvegardes quotidiennes, cloisonnement total entre salons. Hébergement Europe." },
     { title: "Évolutif", text: "Du salon individuel à la chaîne, sans limite de salons avec Entreprise Pro : la plateforme grandit avec ton activité." },
@@ -125,7 +155,7 @@ const EN: typeof FR = {
     text: "A step-by-step guide with screenshots for salon owners and their teams: everything you can do in the salon app.",
     points: ["Scan a client and validate the free haircut", "Manage clients, barbers and appointments", "Create offers and track your statistics"],
     cta: "See the Pro guide",
-    alt: "Trimya Pro screen: choosing the barber and the haircut price.",
+    alt: "Trimya Pro screen: salon statistics.",
   },
   personasTitle: "A digital loyalty card for the client, the salon and the owner",
   personasIntro: "Each one gets their own app and a tailored experience.",
@@ -140,13 +170,13 @@ const EN: typeof FR = {
     {
       key: "salons",
       title: "The Salon",
-      subtitle: "Tablet kiosk · from 10,000 FCFA a month",
+      subtitle: "Tablet kiosk",
       features: ["Lightning-fast QR scanner", "Client profile + history", "Team management", "Client messaging", "Stats per barber (Pro)", "Targeted push notifications (Pro)", "Unlimited haircut subscription (Pro)"],
     },
     {
       key: "chains",
       title: "The Owner",
-      subtitle: "Multi-salon · 25,000 FCFA a month",
+      subtitle: "Multi-salon",
       features: ["Consolidated multi-salon dashboard", "Loyalty shared across locations", "One-click barber transfers", "Comparisons and benchmarks", "Free Pro trial for the whole chain"],
     },
   ],
@@ -159,8 +189,8 @@ const EN: typeof FR = {
   whyIntro: "We watched neighbourhood barber shops and hair salons before writing a single line of code: men's, women's and kids' hairstyles, braids and African styles.",
   photoAlt: "In a salon, two barbers are looking after their clients.",
   localTitle: "Local by design",
-  localText: "Based in Yaoundé. Pricing in FCFA, payment by Mobile Money or bank transfer, WhatsApp support, apps that open in the browser with nothing to download.",
-  tags: ["Yaoundé", "FCFA", "Mobile Money", "Bank transfer", "WhatsApp"],
+  localText: "Based in Yaoundé. Payment by Mobile Money or bank transfer, WhatsApp support, apps that open in the browser with nothing to download.",
+  tags: ["Yaoundé", "Mobile Money", "Bank transfer", "WhatsApp"],
   reasons: [
     { title: "Security first", text: "Encrypted data, daily backups, complete separation between salons. Hosted in Europe." },
     { title: "Built to grow", text: "From a single salon to a chain, with no salon limit on Enterprise Pro: the platform grows with your business." },
@@ -333,15 +363,17 @@ export function HomeView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* GUIDE PRO */}
-      <section className="relative isolate overflow-hidden bg-ink text-on-ink">
-        <div className={cn(CONTAINER, "reveal grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.3fr_1fr] lg:gap-16")}>
-          <div>
+      {/* GUIDE PRO : même ambiance que le hero (photo claire, vrais écrans de
+          l'app en éventail, coupés en bas), texte à gauche et écrans à droite. */}
+      <section className="relative isolate overflow-hidden">
+        <Backdrop src="/images/hero.webp" veil="bg-white/65" />
+        <div className={cn(CONTAINER, "reveal grid gap-12 pt-16 sm:pt-24 lg:grid-cols-[1fr_1.05fr] lg:gap-10")}>
+          <div className="lg:self-center lg:pb-24">
             <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
               {t.guide.title}
             </h2>
-            <p className="mt-5 max-w-xl text-on-ink-muted sm:text-lg">{t.guide.text}</p>
-            <CheckList items={t.guide.points} onDark className="mt-7" />
+            <p className="mt-5 max-w-xl leading-relaxed text-text-muted sm:text-lg">{t.guide.text}</p>
+            <CheckList items={t.guide.points} className="mt-7" />
             <ButtonLink
               label={t.guide.cta}
               href={path("proGuide", locale)}
@@ -349,14 +381,19 @@ export function HomeView({ locale }: { locale: Locale }) {
               className="mt-9"
             />
           </div>
-          <div className="mx-auto w-56 sm:w-64 lg:w-72">
-            <Image
-              src="/guide-pro/scan-06-pro-prix.webp"
+          <div className="fade-bottom relative flex h-[24rem] justify-center overflow-hidden sm:h-[30rem] lg:h-[34rem]">
+            <ScreenShot
+              src={GUIDE_SHOTS[locale].left}
+              className="absolute left-1/2 top-20 hidden -translate-x-[17rem] -rotate-6 sm:max-lg:block xl:block"
+            />
+            <ScreenShot
+              src={GUIDE_SHOTS[locale].right}
+              className="absolute left-1/2 top-20 hidden translate-x-[2rem] rotate-6 sm:max-lg:block xl:block"
+            />
+            <ScreenShot
+              src={GUIDE_SHOTS[locale].center}
               alt={t.guide.alt}
-              width={390}
-              height={844}
-              sizes="(min-width: 1024px) 288px, 256px"
-              className="h-auto w-full rotate-2 rounded-[2rem] border border-white/15 shadow-lift"
+              className="relative z-10 mt-3 self-start"
             />
           </div>
         </div>

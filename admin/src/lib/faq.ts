@@ -1,4 +1,4 @@
-import { PLANS, formatPrice } from "./site-plans";
+import { PLANS, SHOW_PRICES, formatPrice } from "./site-plans";
 
 /**
  * Questions fréquentes : source unique pour la page /faq ET pour les
@@ -49,7 +49,9 @@ export const FAQ: FaqItem[] = [
   },
   {
     question: "Combien coûte Trimya pour un salon de coiffure ?",
-    answer: `Un salon individuel peut démarrer gratuitement avec le plan ${plan("free").name} (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). Les plans payants sont ${plan("standard").name} à ${formatPrice(plan("standard").price)} par mois et ${plan("pro").name} à ${formatPrice(plan("pro").price)} par mois. Pour les chaînes : ${plan("enterprise_standard").name} (jusqu'à 5 salons) à ${formatPrice(plan("enterprise_standard").price)} par mois et ${plan("enterprise").name} (salons illimités) à ${formatPrice(plan("enterprise").price)} par mois. Sans engagement, le renouvellement n'est pas automatique.`,
+    answer: SHOW_PRICES
+      ? `Un salon individuel peut démarrer gratuitement avec le plan ${plan("free").name} (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). Les plans payants sont ${plan("standard").name} à ${formatPrice(plan("standard").price)} par mois et ${plan("pro").name} à ${formatPrice(plan("pro").price)} par mois. Pour les chaînes : ${plan("enterprise_standard").name} (jusqu'à 5 salons) à ${formatPrice(plan("enterprise_standard").price)} par mois et ${plan("enterprise").name} (salons illimités) à ${formatPrice(plan("enterprise").price)} par mois. Sans engagement, le renouvellement n'est pas automatique.`
+      : `Un salon individuel peut démarrer gratuitement avec le plan ${plan("free").name} (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). Les plans ${plan("standard").name} et ${plan("pro").name} ajoutent des fonctionnalités, et les plans Entreprise s'adressent aux chaînes. Trimya est en phase de test : contacte l'équipe pour les conditions.`,
   },
   {
     question: "Existe-t-il un essai gratuit pour les salons ?",

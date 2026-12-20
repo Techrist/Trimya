@@ -27,7 +27,7 @@ const FR = {
     ["Abonnement clients illimité", "—", "—", "✔"],
     ["Stats par coiffeur", "—", "—", "✔"],
   ],
-  plansNote: "Standard : 10 000 FCFA/mois · Pro : 15 000 FCFA/mois. Plusieurs salons : plans Entreprise.",
+  plansNote: "Plans Standard et Pro pour un salon, plans Entreprise pour plusieurs salons.",
   cta: { title: "Prêt à remplacer ta carte papier ?", text: "Démo gratuite de 14 jours · Activation sous 24h · Aucun engagement.", demo: "Démarrer la démo" },
 };
 
@@ -50,7 +50,7 @@ const EN: typeof FR = {
     ["Unlimited client subscription", "—", "—", "✔"],
     ["Stats per barber", "—", "—", "✔"],
   ],
-  plansNote: "Standard: 10,000 FCFA/month · Pro: 15,000 FCFA/month. Several salons: Enterprise plans.",
+  plansNote: "Standard and Pro plans for one salon, Enterprise plans for several salons.",
   cta: { title: "Ready to replace your paper card?", text: "Free 14-day demo · Activation within 24h · No commitment.", demo: "Start the demo" },
 };
 

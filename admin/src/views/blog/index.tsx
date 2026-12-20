@@ -4,6 +4,7 @@ import { ArrowRight, PlayCircle } from "lucide-react";
 import { CONTAINER, CTABand, PageHero } from "@/components/public/primitives";
 import { path, type Locale } from "@/i18n/routes";
 import { BLOG_POSTS, formatDate, postHref } from "@/lib/blog";
+import { SHOW_PRICES } from "@/lib/site-plans";
 import { JsonLd, blogIndex, breadcrumbList } from "@/lib/jsonld";
 import { cn } from "@/lib/cn";
 
@@ -43,7 +44,7 @@ const EN: typeof FR = {
 
 export function BlogIndexView({ locale }: { locale: Locale }) {
   const t = locale === "en" ? EN : FR;
-  const posts = BLOG_POSTS.map((post) => ({ post, c: post.copy[locale], href: postHref(post, locale) }));
+  const posts = BLOG_POSTS.filter((p) => SHOW_PRICES || p.key !== "blogSoftwareCost").map((post) => ({ post, c: post.copy[locale], href: postHref(post, locale) }));
   return (
     <>
       <JsonLd

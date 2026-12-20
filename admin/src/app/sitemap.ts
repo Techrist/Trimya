@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LOCALES, ROUTE_KEYS, path, type Locale, type RouteKey } from "@/i18n/routes";
 import { BLOG_POSTS } from "@/lib/blog";
+import { SHOW_PRICES } from "@/lib/site-plans";
 
 const BASE = "https://www.trimya.app";
 
@@ -56,7 +57,7 @@ function videosFor(key: RouteKey, locale: Locale) {
  * date de modification : l'heure du build n'informe pas les moteurs.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ROUTE_KEYS.flatMap((key) =>
+  return ROUTE_KEYS.filter((key) => SHOW_PRICES || key !== "blogSoftwareCost").flatMap((key) =>
     LOCALES.map((locale) => ({
       url: url(path(key, locale)),
       ...SETTINGS[key],

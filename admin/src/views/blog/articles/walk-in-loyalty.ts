@@ -91,7 +91,7 @@ const FR: ArticleContent = {
     { question: "Mes clients doivent-ils télécharger une application ?", answer: "Non. L'application client s'ouvre directement dans le navigateur du téléphone et peut s'ajouter à l'écran d'accueil. Des versions App Store et Google Play sont prévues mais pas encore disponibles." },
     { question: "Et si un client n'a plus de batterie ou a oublié son téléphone ?", answer: "Le salon peut retrouver le client dans la liste de ses clients et ajouter la coupe manuellement depuis sa fiche." },
     { question: "Un client peut-il tricher en réutilisant son QR code ?", answer: "Le QR code n'est valable que 60 secondes et c'est le salon qui scanne et enregistre la coupe, avec le coiffeur et le prix. Le client ne peut donc pas ajouter de coupes lui-même." },
-    { question: "Est-ce vraiment gratuit pour le salon ?", answer: "Le plan Découverte est gratuit, sans limite de durée, pour jusqu'à 50 clients et 1 coiffeur. Le plan Standard coûte 10 000 FCFA par mois (environ 15 euros) et le plan Pro 15 000 FCFA par mois, sans engagement." },
+    { question: "Est-ce vraiment gratuit pour le salon ?", answer: "Le plan Découverte est gratuit, sans limite de durée, pour jusqu'à 50 clients et 1 coiffeur. Les plans Standard et Pro sont sans engagement : contacte l'équipe pour les conditions." },
   ],
   keywords: ["programme de fidélité salon de coiffure", "salon de coiffure sans rendez-vous", "carte de fidélité coiffeur", "fidéliser clients coiffeur", "carte de fidélité digitale", "QR code fidélité", "Trimya"],
   cta: {
@@ -188,7 +188,7 @@ const EN: ArticleContent = {
     { question: "Do my customers have to download an app?", answer: "No. The client app opens directly in the phone's browser and can be added to the home screen. App Store and Google Play versions are planned but not available yet." },
     { question: "What if a customer's battery is dead or they forgot their phone?", answer: "The shop can find the customer in its client list and add the cut manually from their profile." },
     { question: "Can a customer cheat by reusing their QR code?", answer: "The QR code is only valid for 60 seconds and it is the shop that scans and records the cut, with the barber and the price. Customers can't add cuts themselves." },
-    { question: "Is it really free for the shop?", answer: "The Discovery plan is free with no time limit, for up to 50 customers and 1 barber. The Standard plan costs 10,000 FCFA a month (about 15 euros) and the Pro plan 15,000 FCFA a month, with no commitment." },
+    { question: "Is it really free for the shop?", answer: "The Discovery plan is free with no time limit, for up to 50 customers and 1 barber. The Standard and Pro plans come with no commitment: contact the team for the terms." },
   ],
   keywords: ["barbershop loyalty program walk-in", "barber loyalty card no appointments", "walk-in barbershop", "digital loyalty card", "QR code loyalty", "free haircut reward", "Trimya"],
   cta: {

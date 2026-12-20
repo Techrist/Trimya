@@ -8,7 +8,7 @@ import {
   SectionHeading,
 } from "@/components/public/primitives";
 import { path, type Locale } from "@/i18n/routes";
-import { plansFor, type Plan } from "@/lib/site-plans";
+import { SHOW_PRICES, plansFor, type Plan } from "@/lib/site-plans";
 import { JsonLd, breadcrumbList } from "@/lib/jsonld";
 import { cn } from "@/lib/cn";
 
@@ -23,6 +23,7 @@ const FR = {
   free: "Gratuit",
   numberLocale: "fr-FR",
   perMonth: "FCFA / mois",
+  onRequest: "Sur demande",
   startFree: "Commencer gratuitement",
   subscribe: "Souscrire",
   faq: [
@@ -47,6 +48,7 @@ const EN: typeof FR = {
   free: "Free",
   numberLocale: "en-US",
   perMonth: "FCFA / month",
+  onRequest: "On request",
   startFree: "Start for free",
   subscribe: "Subscribe",
   faq: [
@@ -116,9 +118,13 @@ export function PricingView({ locale }: { locale: Locale }) {
 
 type RowProps = { plan: Plan; t: typeof FR; href: string };
 
-const ctaLabel = (plan: Plan, t: typeof FR) => (plan.price === 0 ? t.startFree : t.subscribe);
+const ctaLabel = (plan: Plan, t: typeof FR) =>
+  plan.price === 0 ? t.startFree : SHOW_PRICES ? t.subscribe : t.cta.contact;
 
 function Price({ plan, t, muted }: { plan: Plan; t: typeof FR; muted: string }) {
+  if (plan.price > 0 && !SHOW_PRICES) {
+    return <p className="font-display text-3xl font-bold tracking-tight">{t.onRequest}</p>;
+  }
   return (
     <p>
       <span className="font-display text-5xl font-bold tracking-tight">

@@ -52,6 +52,14 @@ const nextConfig: NextConfig = {
   // Plusieurs layouts racines (une langue du document chacun) : la page 404
   // des adresses inconnues est définie dans app/global-not-found.tsx.
   experimental: { globalNotFound: true },
+  // Tarifs masqués (phase de test, voir SHOW_PRICES) : l'article sur le coût
+  // d'un logiciel renvoie provisoirement vers le blog.
+  async redirects() {
+    return [
+      { source: "/blog/cout-logiciel-gestion-salon-coiffure-fcfa", destination: "/blog", permanent: false },
+      { source: "/en/blog/hair-salon-software-cost-fcfa", destination: "/en/blog", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

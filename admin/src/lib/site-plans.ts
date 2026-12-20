@@ -6,6 +6,15 @@
 
 import type { Locale } from "@/i18n/routes";
 
+/**
+ * Trimya est en phase de test : aucun tarif n'est affiché sur le site public.
+ * Repasser à `true` réaffiche les montants (page Tarifs, chaînes, FAQ,
+ * données structurées, llms.txt) et l'article sur le coût d'un logiciel. Les
+ * textes rédigés sans montant (métadonnées, accueil, articles) restent à
+ * réécrire à la main.
+ */
+export const SHOW_PRICES: boolean = false;
+
 export interface Plan {
   id: string;
   name: string;

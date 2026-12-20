@@ -60,7 +60,7 @@ const FR: ArticleContent = {
           ["Suivi des clients", "Aucun", "Liste des clients et coupes enregistrées"],
           ["Coût", "Impression à renouveler", "Gratuit jusqu'à 50 clients et 1 coiffeur, puis abonnement"],
         ] },
-        { k: "p", t: "Le plan Découverte est gratuit, sans limite de durée, pour 50 clients et 1 coiffeur au maximum. Au-delà, le plan Standard coûte 10 000 FCFA par mois (environ 15 €) et le plan Pro 15 000 FCFA par mois. Compare ce montant au prix de quelques coupes dans ta ville pour savoir s'il a du sens chez toi." },
+        { k: "p", t: "Le plan Découverte est gratuit, sans limite de durée, pour 50 clients et 1 coiffeur au maximum. Au-delà, les plans Standard et Pro débloquent les clients illimités et plus d'outils : contacte l'équipe pour les conditions." },
       ],
     },
     {
@@ -162,7 +162,7 @@ const EN: ArticleContent = {
           ["Customer follow-up", "None", "Customer list and recorded cuts"],
           ["Cost", "Reprints", "Free up to 50 customers and 1 barber, then a subscription"],
         ] },
-        { k: "p", t: "The Discovery plan is free with no time limit, for up to 50 customers and 1 barber. Beyond that, the Standard plan is 10,000 FCFA a month (about 15 euros) and the Pro plan 15,000 FCFA a month. Set that against the price of a few haircuts where you work to see whether it makes sense for you." },
+        { k: "p", t: "The Discovery plan is free with no time limit, for up to 50 customers and 1 barber. Beyond that, the Standard and Pro plans unlock unlimited customers and more tools: contact the team for the terms." },
       ],
     },
     {

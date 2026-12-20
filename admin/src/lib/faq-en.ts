@@ -1,4 +1,4 @@
-import { formatPrice, plansFor } from "./site-plans";
+import { SHOW_PRICES, formatPrice, plansFor } from "./site-plans";
 import type { FaqItem } from "./faq";
 
 /** Traduction anglaise de `faq.ts` : mêmes questions, dans le même ordre. */
@@ -38,7 +38,9 @@ export const FAQ_EN: FaqItem[] = [
   },
   {
     question: "How much does Trimya cost for a salon?",
-    answer: `A single salon can start for free with the ${plan("free").name} plan (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). The paid plans are ${plan("standard").name} at ${price("standard")} a month and ${plan("pro").name} at ${price("pro")} a month. For chains: ${plan("enterprise_standard").name} (up to 5 salons) at ${price("enterprise_standard")} a month and ${plan("enterprise").name} (unlimited salons) at ${price("enterprise")} a month. No commitment, and renewal is not automatic.`,
+    answer: SHOW_PRICES
+      ? `A single salon can start for free with the ${plan("free").name} plan (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). The paid plans are ${plan("standard").name} at ${price("standard")} a month and ${plan("pro").name} at ${price("pro")} a month. For chains: ${plan("enterprise_standard").name} (up to 5 salons) at ${price("enterprise_standard")} a month and ${plan("enterprise").name} (unlimited salons) at ${price("enterprise")} a month. No commitment, and renewal is not automatic.`
+      : `A single salon can start for free with the ${plan("free").name} plan (${plan("free").features[1].toLowerCase()}, ${plan("free").features[2]}). The ${plan("standard").name} and ${plan("pro").name} plans add features, and the Enterprise plans are for chains. Trimya is in a testing phase: contact the team for the terms.`,
   },
   {
     question: "Is there a free trial for salons?",
