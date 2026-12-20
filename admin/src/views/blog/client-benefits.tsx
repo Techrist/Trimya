@@ -4,6 +4,7 @@ import { ArticleAside } from "@/components/public/ArticleAside";
 import { CONTAINER, CTABand, FaqList } from "@/components/public/primitives";
 import { path, type Locale } from "@/i18n/routes";
 import { BLOG_POSTS, formatDate } from "@/lib/blog";
+import { ArticleCover } from "./ArticleCover";
 import { JsonLd, blogPostGraph, breadcrumbList, faqPage } from "@/lib/jsonld";
 import { cn } from "@/lib/cn";
 
@@ -229,6 +230,8 @@ export function ClientBenefitsArticleView({ locale }: { locale: Locale }) {
             </span>
           </p>
         </header>
+
+        <ArticleCover post={POST} title={c.title} />
 
         <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,42rem)_20rem] lg:justify-between lg:gap-16">
           <div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { path, type Locale, type RouteKey } from "./routes";
+import { BLOG_POSTS } from "@/lib/blog";
 
 const SITE = "https://www.trimya.app";
 
@@ -200,7 +201,11 @@ export function pageMetadata(key: RouteKey, locale: Locale): Metadata {
   const { title, description } = PAGES[key][locale];
   const url = path(key, locale);
   const share = SHARE[locale];
-  const image = { url: share.url, width: 1200, height: 630, alt: share.alt };
+  // Un article se partage avec sa propre image ; les autres pages avec l'image du site.
+  const post = BLOG_POSTS.find((p) => p.key === key);
+  const image = post
+    ? { url: post.cover, alt: post.copy[locale].title }
+    : { url: share.url, width: 1200, height: 630, alt: share.alt };
   return {
     ...(title ? { title } : {}),
     description,
